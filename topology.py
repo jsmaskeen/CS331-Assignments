@@ -1,0 +1,120 @@
+from mininet.topo import Topo
+from mininet.net import Mininet
+from mininet.node import OVSSwitch, OVSController
+from mininet.link import TCLink
+from mininet.cli import CLI
+from mininet.log import setLogLevel
+from mininet.clean import cleanup
+import subprocess
+import sys
+import time
+from mininet.term import cleanUpScreens,makeTerm
+
+class PartA_Topology(Topo):
+    def build(self):
+        # Hosts
+        h1 = self.addHost('h1', ip='10.0.0.1/24')
+        h2 = self.addHost('h2', ip='10.0.0.2/24')
+        h3 = self.addHost('h3', ip='10.0.0.3/24')
+        h4 = self.addHost('h4', ip='10.0.0.4/24')
+        dns_reslv = self.addHost('dnsReslvr', ip='10.0.0.5/24')
+
+        # Switches
+        s1 = self.addSwitch('s1')
+        s2 = self.addSwitch('s2')
+        s3 = self.addSwitch('s3')
+        s4 = self.addSwitch('s4')
+
+        # Host links
+        self.addLink(h1, s1, bw=100, delay='2ms')
+        self.addLink(h2, s2, bw=100, delay='2ms')
+        self.addLink(h3, s3, bw=100, delay='2ms')
+        self.addLink(h4, s4, bw=100, delay='2ms')
+
+        # Inter-switch links
+        self.addLink(s1, s2, bw=100, delay='5ms')
+        self.addLink(s2, s3, bw=100, delay='8ms')
+        self.addLink(s3, s4, bw=100, delay='10ms')
+
+        # dns_reslv resolver link
+        self.addLink(s2, dns_reslv, bw=100, delay='1ms')
+
+def change_dnsresovler_to_custom(net):
+    print("Adding 10.0.0.5 nameserver as resolver for each host.\n")
+    for host in net.hosts:
+        if host.name != 'dnsReslvr':
+            host.cmd(f'echo "nameserver 10.0.0.5" > /etc/resolv.conf')
+            
+
+def ping_google(net:Mininet):
+    hosts = [i for i in net.hosts if (('dnsReslvr' not in i.name) and ('nat' not in i.name) )]
+    for i in hosts:
+        out = i.cmd('ping -c 1 www.google.com')
+        print(f"{i.name} pinging google.com\n{out}")
+        
+def nslookup_google(net:Mininet):
+    hosts = [i for i in net.hosts if (('dnsReslvr' not in i.name) and ('nat' not in i.name) )]
+    for i in hosts:
+        out = i.cmd('nslookup www.google.com')
+        print(f"{i.name} nslookup www.google.com\n{out}")
+
+def run_a(net:Mininet):
+    net.pingFull()
+    ping_google(net)
+
+def run_b(net:Mininet):
+    cleanUpScreens()
+    for host in [i for i in net.hosts if (('dnsReslvr' not in i.name) and ('nat' not in i.name) )]:
+        idx = host.name[1]
+        net.terms += makeTerm( host, 'host',cmd=f"""bash -c 'sudo resolvectl flush-caches;echo "Without cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap;echo "With cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap; exec bash'""")
+
+def run(a=False,b=False,c=False):
+    topo = PartA_Topology()
+    net = Mininet(topo=topo, link=TCLink, switch=OVSSwitch, controller=OVSController)
+    net.addNAT().configDefault() # https://github.com/mininet/mininet/blob/master/examples/nat.py
+    net.start()
+
+    print("Adding 8.8.8.8 nameserver as resolver for each host.")
+    # print("Copying default host resolver file to each host.")
+    for host in net.hosts:
+        # host.cmd('cp /etc/resolv.conf /etc/resolv.conf')
+        host.cmd('echo "nameserver 8.8.8.8" > /etc/resolv.conf')
+        host.cmd('python3 -m pip install dpkt --break-system-packages')
+        
+    print("\nNetwork setup complete. Hosts:")
+    for host in net.hosts:
+        print(f"{host.name}: {host.IP()}")
+
+    print()
+    if a:
+        run_a(net)
+    if b:
+        run_b(net)
+    if c:
+        change_dnsresovler_to_custom(net)
+        cleanUpScreens()
+        net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="bash -c 'sudo python3 trivial_dns_forwarder.py; exec bash'")
+        time.sleep(1)
+        nslookup_google(net)
+        
+    CLI(net)
+    net.stop()
+    subprocess.run('sudo systemctl restart systemd-resolved'.split(' '))
+
+
+if __name__ == '__main__':
+    cleanup()
+    setLogLevel('info')
+    if len(sys.argv) == 2:
+        part = sys.argv[1]
+        match part:
+            case 'a':
+                run(a=True)
+            case 'b':
+                run(b=True)
+            case 'c':
+                run(c=True)
+            case '_':
+                run()
+    else:
+        run()
