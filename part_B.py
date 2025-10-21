@@ -11,6 +11,7 @@ def resolve_dns_queries(pcap_path):
     latencies = []
     success_count = 0
     fail_count = 0
+    failed = []
     total_start_time = time.time()
     with open(pcap_path, "rb") as f:
         pcap = dpkt.pcap.Reader(f)
@@ -48,12 +49,14 @@ def resolve_dns_queries(pcap_path):
                     latencies.append(latency)
                     success_count += 1
                     # pritnig diabled to not affect the toal time count
-                    # print(f"Success: {domain}\r",end='')
+                    print(f"Success: {domain}\r",end='')
                 except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
                     fail_count += 1
-                    # print(f"Failed: {domain}\r",end='')
+                    print(f"Failed: {domain}\r",end='')
+                    failed.append(domain)
     
-    # print()
+    print()
+    print(failed)
     total_end_time = time.time()
     total_duration = total_end_time - total_start_time
 

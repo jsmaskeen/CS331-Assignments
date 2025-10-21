@@ -74,12 +74,13 @@ def run(a=False,b=False,c=False):
     net.addNAT().configDefault() # https://github.com/mininet/mininet/blob/master/examples/nat.py
     net.start()
 
-    print("Adding 8.8.8.8 nameserver as resolver for each host.")
+    print("Adding default host resolver for each host.")
     # print("Copying default host resolver file to each host.")
     for host in net.hosts:
         # host.cmd('cp /etc/resolv.conf /etc/resolv.conf')
-        host.cmd('echo "nameserver 8.8.8.8" > /etc/resolv.conf')
-        host.cmd('python3 -m pip install dpkt --break-system-packages')
+        if host.name!= 'nat0':
+            host.cmd('echo "nameserver 10.0.0.6" > /etc/resolv.conf')
+            host.cmd('python3 -m pip install dpkt --break-system-packages')
         
     print("\nNetwork setup complete. Hosts:")
     for host in net.hosts:
