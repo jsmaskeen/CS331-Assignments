@@ -1,5 +1,3 @@
-import random
-from time import sleep
 import dpkt
 import socket
 import struct
@@ -140,7 +138,7 @@ def send_query(ip, port, query):
 			response, _ = sock.recvfrom(512)
 			return dpkt.dns.DNS(response)
 		except socket.timeout:
-			return None
+			raise RuntimeError("Socket Timeout")
 
 def lookup_glue_ns(ns_domain, dns_packet):
 	# print(dns_packet)
@@ -152,9 +150,14 @@ def lookup_glue_ns(ns_domain, dns_packet):
 def resolve_dns(domain_name, ip=None, verbose=False):
 	if ip is None:
 		for server in ROOT_NAME_SERVERS:
-			resp = resolve_dns(domain_name, server, verbose)
-			if resp is not None:
-				return resp
+			try: 
+				resp = resolve_dns(domain_name, server, verbose)
+			except RuntimeError as e:
+				if verbose:
+					print(f"Error resolving {domain_name} via {server}: {e}")
+				continue
+			return resp
+
 		return None
     
 	dns_packet = dpkt.dns.DNS()
@@ -165,12 +168,14 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 		print("Request Packet:")
 		print_dns_packet(dns_packet.pack())
 
-	resp = send_query(ip, 53, dns_packet.pack())
-
-	if resp is None:
+	try:
+		resp = send_query(ip, 53, dns_packet.pack())
+	except RuntimeError as e:
 		if verbose:
-			print(f"No response from server {ip}")
+			print(f"Error sending query to {ip}: {e}")
 		return None
+
+	assert resp is not None, "Response should not be None here"
  
 	if resp.qr != dpkt.dns.DNS_R:
 		if verbose:
@@ -181,16 +186,21 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 		print("Response Packet:")
 		print_dns_packet(resp.pack())
  
-
 	if len(resp.an) > 0:
 		for answer in resp.an:
 			if answer.type == dpkt.dns.DNS_A:
 				return socket.inet_ntoa(answer.rdata)
+
 			elif answer.type == dpkt.dns.DNS_CNAME:
 				cname = answer.cname
-				ip = resolve_dns(cname, ip, verbose)
-				if ip is not None:
-					return ip
+				try: 
+					ip = resolve_dns(cname, ip, verbose)
+					if ip is not None:
+						return ip
+				except RuntimeError as e:
+					if verbose:
+						print(f"Error resolving CNAME {cname} via {ip}: {e}")
+					continue
 
 	if len(resp.ns) > 0:
 		for authority in resp.ns:
@@ -198,9 +208,13 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 				ns_domain = authority.nsname
 				ns_ip = lookup_glue_ns(ns_domain, resp)
 				if ns_ip is not None:
-					ip = resolve_dns(domain_name, ns_ip, verbose) 
-					if ip is not None:
+					try:
+						ip = resolve_dns(domain_name, ns_ip, verbose)
 						return ip
+					except RuntimeError as e:
+						if verbose:
+							print(f"Error resolving {domain_name} via {ns_ip}: {e}")
+						continue
 	return None
 
 # conda activate cs202 && python dns_resolver.py
@@ -213,7 +227,6 @@ if __name__ == "__main__":
 	# resolve_dns("mwzip.com", verbose=True)
 	for filename in filenames:
 		print("Processing file:", filename)
-		sleep = 0.01
 		with open(filename, "rb") as f:
 			pcap = dpkt.pcap.Reader(f)			
 			for ts, buf in pcap:
@@ -230,9 +243,8 @@ if __name__ == "__main__":
 					continue
 				domain_name = DNSPacket(udp.data).get_domain()
 				print("Resolving:", domain_name)
-				response = resolve_dns(domain_name, sleep_delay=sleep)
+				response = resolve_dns(domain_name)
 				print("Response:", response)
-				sleep += 0.03
 				# print(f"DNS response for {domain_name}: {response}")
 				if response is not None:
 					success += 1
