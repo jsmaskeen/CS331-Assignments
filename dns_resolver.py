@@ -165,7 +165,7 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 	dns_packet.qd = [dpkt.dns.DNS.Q(name=domain_name, type=dpkt.dns.DNS_A, cls=dpkt.dns.DNS_IN)]
 
 	if verbose:
-		print("Request Packet:")
+		print(f"Request Packet, sent to ip: {ip}:")
 		print_dns_packet(dns_packet.pack())
 
 	try:
@@ -173,7 +173,7 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 	except RuntimeError as e:
 		if verbose:
 			print(f"Error sending query to {ip}: {e}")
-		return None
+		raise e
 
 	assert resp is not None, "Response should not be None here"
  
@@ -215,15 +215,27 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 						if verbose:
 							print(f"Error resolving {domain_name} via {ns_ip}: {e}")
 						continue
+				else:
+					try:
+						ns_ip = resolve_dns(ns_domain, None, verbose)
+						if ns_ip is not None:
+							ip = resolve_dns(domain_name, ns_ip,  verbose)
+							return ip
+					except RuntimeError as e:
+						if verbose:
+							print(f"Error resolving NS {ns_domain} via root servers: {e}")
+						continue
 	return None
 
 # conda activate cs202 && python dns_resolver.py
 if __name__ == "__main__":
-	domain = "sdccdonline.net"
-	response = resolve_dns(domain, verbose=True)
-	print(f"DNS response for {domain}: {response}")
-	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"]
+	# domain = "ns10.wixdns.net"
+	# response = resolve_dns(domain, verbose=True)
+	# print(f"DNS response for {domain}: {response}")
+	# exit(0)
+	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"][:1]
 	success = fail = 0
+	failed = []
 	# resolve_dns("mwzip.com", verbose=True)
 	for filename in filenames:
 		print("Processing file:", filename)
@@ -241,7 +253,10 @@ if __name__ == "__main__":
 					continue
 				if not is_dns_query(udp.data):
 					continue
+				
 				domain_name = DNSPacket(udp.data).get_domain()
+				# if domain_name == domain:				
+				# 	print(DNSPacket(udp.data).visualize())
 				print("Resolving:", domain_name)
 				response = resolve_dns(domain_name)
 				print("Response:", response)
@@ -250,5 +265,10 @@ if __name__ == "__main__":
 					success += 1
 				else:
 					fail += 1
+					failed.append(domain_name)
 
 	print(f"Total Success: {success}, Total Fail: {fail}")
+	if fail > 0:
+		print("Failed Domains:")
+		for domain in failed:
+			print("-", domain)
