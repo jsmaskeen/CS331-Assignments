@@ -157,6 +157,9 @@ def resolve_dns(domain_name, ip=ROOT_NAME_SERVER):
 		for answer in resp.an:
 			if answer.type == dpkt.dns.DNS_A:
 				return socket.inet_ntoa(answer.rdata)
+			elif answer.type == dpkt.dns.DNS_CNAME:
+				cname = answer.cname
+				return resolve_dns(cname, ROOT_NAME_SERVER)
  
 	if len(resp.ns) > 0:
 		for authority in resp.ns:
@@ -164,12 +167,11 @@ def resolve_dns(domain_name, ip=ROOT_NAME_SERVER):
 				ns_domain = authority.nsname
 				ns_ip = lookup_glue_ns(ns_domain, resp)
 				if ns_ip:
-					return resolve_dns(domain_name, ns_ip)
- 
+					return resolve_dns(domain_name, ns_ip) 
 	return None
 
 
 if __name__ == "__main__":
-	domain = "www.google.com"
+	domain = "www.facebook.com"
 	response = resolve_dns(domain)
 	print(f"DNS response for {domain}: {response}")
