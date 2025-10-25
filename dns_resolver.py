@@ -2,8 +2,14 @@ import dpkt
 import socket
 import struct
 from helpers import is_dns_query, DNSPacket
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT_NAME_SERVERS = ["198.41.0.4", "170.247.170.2", "192.33.4.12", "199.7.91.13", "192.203.230.10", "192.5.5.241", "192.112.36.4", "198.97.190.53", "192.36.148.17", "192.58.128.30", "193.0.14.129", "199.7.83.42", "202.12.27.33"]
+LOCAL_IP = '10.0.0.5' 
+LOCAL_PORT = 53
+BUFFER_SIZE = 512
+QUERY_TIMEOUT = 5.0
 
 def print_dns_packet(packet):
 	def read_labels(pos):
@@ -132,10 +138,10 @@ def print_dns_packet(packet):
 
 def send_query(ip, port, query):
 	with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-		sock.settimeout(5.0)
+		sock.settimeout(QUERY_TIMEOUT)
 		try:
 			sock.sendto(query, (ip, port))
-			response, _ = sock.recvfrom(512)
+			response, _ = sock.recvfrom(BUFFER_SIZE)
 			return dpkt.dns.DNS(response)
 		except socket.timeout:
 			raise RuntimeError("Socket Timeout")
@@ -143,7 +149,7 @@ def send_query(ip, port, query):
 def lookup_glue_ns(ns_domain, dns_packet):
 	# print(dns_packet)
 	for additional in dns_packet.ar:
-		if additional.type == dpkt.dns.DNS_A and additional.name == ns_domain:
+		if additional.type == dpkt.dns.DNS_A and additional.name.lower() == ns_domain.lower():
 			return socket.inet_ntoa(additional.rdata)
 	return None
 
@@ -158,7 +164,7 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 				continue
 			return resp
 
-		return None
+		return None, None
     
 	dns_packet = dpkt.dns.DNS()
 	dns_packet.qr = 0
@@ -180,7 +186,7 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 	if resp.qr != dpkt.dns.DNS_R:
 		if verbose:
 			print("Didn't receive a response packet")
-		return None
+		return None, None
 
 	if verbose:
 		print("Response Packet:")
@@ -189,14 +195,14 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 	if len(resp.an) > 0:
 		for answer in resp.an:
 			if answer.type == dpkt.dns.DNS_A:
-				return socket.inet_ntoa(answer.rdata)
+				return socket.inet_ntoa(answer.rdata), resp.pack()
 
 			elif answer.type == dpkt.dns.DNS_CNAME:
 				cname = answer.cname
 				try: 
-					ip = resolve_dns(cname, ip, verbose)
+					ip, final_resp = resolve_dns(cname, ip, verbose)
 					if ip is not None:
-						return ip
+						return ip, final_resp
 				except RuntimeError as e:
 					if verbose:
 						print(f"Error resolving CNAME {cname} via {ip}: {e}")
@@ -209,31 +215,32 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 				ns_ip = lookup_glue_ns(ns_domain, resp)
 				if ns_ip is not None:
 					try:
-						ip = resolve_dns(domain_name, ns_ip, verbose)
-						return ip
+						ip, final_resp = resolve_dns(domain_name, ns_ip, verbose)
+						return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
 							print(f"Error resolving {domain_name} via {ns_ip}: {e}")
 						continue
 				else:
 					try:
-						ns_ip = resolve_dns(ns_domain, None, verbose)
+						ns_ip, _ = resolve_dns(ns_domain, None, verbose)
 						if ns_ip is not None:
-							ip = resolve_dns(domain_name, ns_ip,  verbose)
-							return ip
+							ip, final_resp = resolve_dns(domain_name, ns_ip,  verbose)
+							return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
 							print(f"Error resolving NS {ns_domain} via root servers: {e}")
 						continue
-	return None
+	return None, None
 
+# teachmyass.info
 # conda activate cs202 && python dns_resolver.py
-if __name__ == "__main__":
-	# domain = "ns10.wixdns.net"
+def test_pcaps():
+	# domain = "stkpro.ru"
 	# response = resolve_dns(domain, verbose=True)
 	# print(f"DNS response for {domain}: {response}")
 	# exit(0)
-	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"][:1]
+	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"][2:3]
 	success = fail = 0
 	failed = []
 	# resolve_dns("mwzip.com", verbose=True)
@@ -241,6 +248,14 @@ if __name__ == "__main__":
 		print("Processing file:", filename)
 		with open(filename, "rb") as f:
 			pcap = dpkt.pcap.Reader(f)			
+			def process_domain(domain_name):
+				"""Process a single domain resolution"""
+				print(f"Resolving: {domain_name}")
+				response = resolve_dns(domain_name)
+				print(f"Response for {domain_name}: {response}")
+				return domain_name, response
+
+			domains_to_resolve = []
 			for ts, buf in pcap:
 				eth = dpkt.ethernet.Ethernet(buf)
 				if not isinstance(eth.data, dpkt.ip.IP):
@@ -255,20 +270,22 @@ if __name__ == "__main__":
 					continue
 				
 				domain_name = DNSPacket(udp.data).get_domain()
-				# if domain_name == domain:				
-				# 	print(DNSPacket(udp.data).visualize())
-				print("Resolving:", domain_name)
-				response = resolve_dns(domain_name)
-				print("Response:", response)
-				# print(f"DNS response for {domain_name}: {response}")
-				if response is not None:
-					success += 1
-				else:
-					fail += 1
-					failed.append(domain_name)
+				domains_to_resolve.append(domain_name)
+
+			with ThreadPoolExecutor(max_workers=10) as executor:
+				future_to_domain = {executor.submit(process_domain, domain): domain for domain in domains_to_resolve}
+				
+				for future in as_completed(future_to_domain):
+					domain_name, response = future.result()
+					if response is not None:
+						success += 1
+					else:
+						fail += 1
+						failed.append(domain_name)
 
 	print(f"Total Success: {success}, Total Fail: {fail}")
 	if fail > 0:
 		print("Failed Domains:")
 		for domain in failed:
 			print("-", domain)
+
