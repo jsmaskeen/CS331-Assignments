@@ -289,3 +289,38 @@ def test_pcaps():
 		for domain in failed:
 			print("-", domain)
 
+def start_server():
+	print(f"Starting DNS Resolver on {LOCAL_IP}:{LOCAL_PORT}...")
+
+	try:
+		sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+		sock.bind((LOCAL_IP, LOCAL_PORT))
+
+		print("DNS Resolver is now listening...")
+
+		while True:
+			data, client_address = sock.recvfrom(BUFFER_SIZE)
+			if not is_dns_query(data):
+				print(f"Received non-DNS query from {client_address[0]}, ignoring.")
+				continue
+
+			domain_name = DNSPacket(data).get_domain()
+			print(f"Received query for {domain_name} from {client_address[0]}")
+
+			ip, response_data = resolve_dns(domain_name, verbose=False)
+			if response_data is not None:
+				sock.sendto(response_data, client_address)
+				print(f"Resolved {domain_name} to {ip} and sent response to {client_address[0]}")
+			else:
+				print(f"Failed to resolve {domain_name}")
+
+	except Exception as e:
+		print(f"\nAn error occurred: {e}")
+	finally:
+		if 'sock' in locals():
+			sock.close()
+			print("Socket closed.")
+   
+if __name__ == "__main__":
+	# test_pcaps()
+	start_server()
