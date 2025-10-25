@@ -1,8 +1,11 @@
+import random
+from time import sleep
 import dpkt
 import socket
 import struct
+from helpers import is_dns_query, DNSPacket
 
-ROOT_NAME_SERVER = "198.41.0.4"
+ROOT_NAME_SERVERS = ["198.41.0.4", "170.247.170.2", "192.33.4.12", "199.7.91.13", "192.203.230.10", "192.5.5.241", "192.112.36.4", "198.97.190.53", "192.36.148.17", "192.58.128.30", "193.0.14.129", "199.7.83.42", "202.12.27.33"]
 
 def print_dns_packet(packet):
 	def read_labels(pos):
@@ -131,27 +134,53 @@ def print_dns_packet(packet):
 
 def send_query(ip, port, query):
 	with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-		sock.sendto(query, (ip, port))
-		response, _ = sock.recvfrom(512)
-		return dpkt.dns.DNS(response)
+		sock.settimeout(5.0)
+		try:
+			sock.sendto(query, (ip, port))
+			response, _ = sock.recvfrom(512)
+			return dpkt.dns.DNS(response)
+		except socket.timeout:
+			return None
 
 def lookup_glue_ns(ns_domain, dns_packet):
+	# print(dns_packet)
 	for additional in dns_packet.ar:
 		if additional.type == dpkt.dns.DNS_A and additional.name == ns_domain:
 			return socket.inet_ntoa(additional.rdata)
 	return None
 
-def resolve_dns(domain_name, ip=ROOT_NAME_SERVER):
+def resolve_dns(domain_name, ip=None, verbose=False):
+	if ip is None:
+		for server in ROOT_NAME_SERVERS:
+			resp = resolve_dns(domain_name, server, verbose)
+			if resp is not None:
+				return resp
+		return None
+    
 	dns_packet = dpkt.dns.DNS()
 	dns_packet.qr = 0
 	dns_packet.qd = [dpkt.dns.DNS.Q(name=domain_name, type=dpkt.dns.DNS_A, cls=dpkt.dns.DNS_IN)]
-	print_dns_packet(dns_packet.pack())
+
+	if verbose:
+		print("Request Packet:")
+		print_dns_packet(dns_packet.pack())
+
 	resp = send_query(ip, 53, dns_packet.pack())
-	print_dns_packet(resp.pack())
+
+	if resp is None:
+		if verbose:
+			print(f"No response from server {ip}")
+		return None
  
 	if resp.qr != dpkt.dns.DNS_R:
-		print("Didn't receive a response packet")
+		if verbose:
+			print("Didn't receive a response packet")
 		return None
+
+	if verbose:
+		print("Response Packet:")
+		print_dns_packet(resp.pack())
+ 
 
 	if len(resp.an) > 0:
 		for answer in resp.an:
@@ -159,19 +188,55 @@ def resolve_dns(domain_name, ip=ROOT_NAME_SERVER):
 				return socket.inet_ntoa(answer.rdata)
 			elif answer.type == dpkt.dns.DNS_CNAME:
 				cname = answer.cname
-				return resolve_dns(cname, ROOT_NAME_SERVER)
- 
+				ip = resolve_dns(cname, ip, verbose)
+				if ip is not None:
+					return ip
+
 	if len(resp.ns) > 0:
 		for authority in resp.ns:
 			if authority.type == dpkt.dns.DNS_NS:
 				ns_domain = authority.nsname
 				ns_ip = lookup_glue_ns(ns_domain, resp)
-				if ns_ip:
-					return resolve_dns(domain_name, ns_ip) 
+				if ns_ip is not None:
+					ip = resolve_dns(domain_name, ns_ip, verbose) 
+					if ip is not None:
+						return ip
 	return None
 
-
+# conda activate cs202 && python dns_resolver.py
 if __name__ == "__main__":
-	domain = "www.facebook.com"
-	response = resolve_dns(domain)
+	domain = "sdccdonline.net"
+	response = resolve_dns(domain, verbose=True)
 	print(f"DNS response for {domain}: {response}")
+	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"]
+	success = fail = 0
+	# resolve_dns("mwzip.com", verbose=True)
+	for filename in filenames:
+		print("Processing file:", filename)
+		sleep = 0.01
+		with open(filename, "rb") as f:
+			pcap = dpkt.pcap.Reader(f)			
+			for ts, buf in pcap:
+				eth = dpkt.ethernet.Ethernet(buf)
+				if not isinstance(eth.data, dpkt.ip.IP):
+					continue
+				ip = eth.data
+				if not isinstance(ip.data, dpkt.udp.UDP):
+					continue
+				udp = ip.data
+				if udp.dport != 53:
+					continue
+				if not is_dns_query(udp.data):
+					continue
+				domain_name = DNSPacket(udp.data).get_domain()
+				print("Resolving:", domain_name)
+				response = resolve_dns(domain_name, sleep_delay=sleep)
+				print("Response:", response)
+				sleep += 0.03
+				# print(f"DNS response for {domain_name}: {response}")
+				if response is not None:
+					success += 1
+				else:
+					fail += 1
+
+	print(f"Total Success: {success}, Total Fail: {fail}")
