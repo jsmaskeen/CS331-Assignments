@@ -3,6 +3,13 @@ import time
 import sys
 import dpkt
 from helpers import is_dns_query,DNSPacket
+import json
+import re
+
+patt = re.compile(r'ANSWER\: (\d+)')
+
+class NoRecords_sad_emoji(BaseException):
+    pass
 
 # # process a pcap file, extract DNS queries (UDP port 53),
 # # and send them to the custom DNS server with an added custom header.
@@ -12,7 +19,8 @@ def resolve_dns_queries(pcap_path):
     success_count = 0
     fail_count = 0
     failed = []
-    total_start_time = time.time()
+    successes = []
+    sum_of_pkt_sizes = 0
     with open(pcap_path, "rb") as f:
         pcap = dpkt.pcap.Reader(f)
         for ts, buf in pcap:
@@ -38,49 +46,58 @@ def resolve_dns_queries(pcap_path):
                 try:
                     start_time = time.time()
                     domain = DNSPacket(udp.data).get_domain()
-                    subprocess.run(
-                        ['nslookup', domain], 
+                    output = subprocess.run(
+                        ['dig', domain, 'A'], 
                         check=True, 
                         capture_output=True,
                         timeout=5
                     )
+                    answer_count = int(patt.findall(output.stdout.decode('utf-8'))[0])
+                    if answer_count == 0:
+                        raise NoRecords_sad_emoji
                     end_time = time.time()
                     latency = (end_time - start_time) * 1000 # in milliseconds
                     latencies.append(latency)
+                    successes.append(domain)
                     success_count += 1
-                    # pritnig diabled to not affect the toal time count
-                    print(f"Success: {domain}\r",end='')
-                except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                    sum_of_pkt_sizes+= len(udp.data)
+                    print(f"Success: {domain}{' '*20}\r",end='')
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired, NoRecords_sad_emoji):
                     fail_count += 1
-                    print(f"Failed: {domain}\r",end='')
+                    print(f"Failed: {domain}{' '*20}\r",end='')
                     failed.append(domain)
     
     print()
-    print(failed)
-    total_end_time = time.time()
-    total_duration = total_end_time - total_start_time
-
-    return latencies, success_count, fail_count, total_duration
+    # print(failed)
+    
+    return latencies, success_count, fail_count, sum(latencies)/1000, sum_of_pkt_sizes,failed,successes
 
 def main():
-    if len(sys.argv) != 2:
-        print("Usage: python3 part_B.py <path_to_pcap_file>")
+    if len(sys.argv) != 3:
+        print("Usage: python3 part_B.py <path_to_pcap_file> <save_path>")
         sys.exit(1)
         
     pcap_path = sys.argv[1]
-    latencies, successes, failures, total_time = resolve_dns_queries(pcap_path)
+    save_path = sys.argv[2]
+    latencies, successes, failures, total_time, sum_of_pkt_sizes,failed_dom,successes_dom = resolve_dns_queries(pcap_path)
     
     avg_latency = sum(latencies)/len(latencies) if latencies else 0
-    throughput = successes / total_time if total_time > 0 else 0
-
-    print("\n" + "="*30)
+    throughput_queries = successes / total_time if total_time > 0 else 0
+    throughput_Bps = sum_of_pkt_sizes / total_time if total_time > 0 else 0
+    throug_print = f"{throughput_Bps*8:.3f} bps" if throughput_Bps*8 < 1000 else f"{throughput_Bps*8/1000:.3f} Kbps"
+    print("\n" + "="*35)
     print("      DNS Performance Results")
-    print("="*30)
+    print("="*35)
     print(f"Successfully Resolved: {successes}")
     print(f"Failed Resolutions:    {failures}")
     print(f"Average Lookup Latency:  {avg_latency:.3f} ms")
-    print(f"Average Throughput:      {throughput:.3f} queries/sec")
-    print("="*30)
+    print(f"Average Throughput:      {throughput_queries:.3f} queries/s")
+    print(f"                         {throug_print}")
+    print("="*35)
+    with open(save_path + "_success.json", 'w') as f:
+        f.write(json.dumps(successes_dom))
+    with open(save_path + "_failed.json", 'w') as f:
+        f.write(json.dumps(failed_dom))
 
 if __name__ == "__main__":
     main()

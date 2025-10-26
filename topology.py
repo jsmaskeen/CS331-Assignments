@@ -46,29 +46,32 @@ def change_dnsresovler_to_custom(net):
             host.cmd(f'echo "nameserver 10.0.0.5" > /etc/resolv.conf')
             
 
-def ping_google(net:Mininet):
+def ping_google_ip(net:Mininet):
     hosts = [i for i in net.hosts if (('dnsReslvr' not in i.name) and ('nat' not in i.name) )]
     for i in hosts:
-        out = i.cmd('ping -c 1 www.google.com')
-        print(f"{i.name} pinging google.com\n{out}")
+        out = i.cmd('ping -c 1 142.250.192.46')
+        print(f"{i.name} pinging 142.250.192.46 (google.com)\n{out}")
         
-def nslookup_google(net:Mininet):
+def dig_google(net:Mininet):
     hosts = [i for i in net.hosts if (('dnsReslvr' not in i.name) and ('nat' not in i.name) )]
     for i in hosts:
-        out = i.cmd('nslookup www.google.com')
-        print(f"{i.name} nslookup www.google.com\n{out}")
+        out = i.cmd('dig www.google.com A')
+        print(f"{i.name} dig www.google.com A\n{out}")
 
 def run_a(net:Mininet):
     net.pingFull()
-    ping_google(net)
+    ping_google_ip(net)
 
-def run_b(net:Mininet):
+def run_b(net:Mininet,custom_res=False):
     cleanUpScreens()
     for host in [i for i in net.hosts if (('dnsReslvr' not in i.name) and ('nat' not in i.name) )]:
         idx = host.name[1]
-        net.terms += makeTerm( host, 'host',cmd=f"""bash -c 'sudo resolvectl flush-caches;echo "Without cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap;echo "With cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap; exec bash'""")
+        if not custom_res:
+            net.terms += makeTerm( host, 'host',cmd=f"""bash -c 'sudo resolvectl flush-caches;echo "Without cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/systemd/without_cache/H{idx};echo "With cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/systemd/with_cache/H{idx}; exec bash'""")
+        else:
+            net.terms += makeTerm( host, 'host',cmd=f"""bash -c 'echo "Without resolver cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/without_cache/H{idx}; exec bash'""")
 
-def run(a=False,b=False,c=False):
+def run(a=False,b=False,c=False,d=False):
     topo = PartA_Topology()
     net = Mininet(topo=topo, link=TCLink, switch=OVSSwitch, controller=OVSController)
     net.addNAT().configDefault() # https://github.com/mininet/mininet/blob/master/examples/nat.py
@@ -96,7 +99,13 @@ def run(a=False,b=False,c=False):
         cleanUpScreens()
         net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="bash -c 'sudo python3 trivial_dns_forwarder.py; exec bash'")
         time.sleep(1)
-        nslookup_google(net)
+        dig_google(net)
+    if d:
+        change_dnsresovler_to_custom(net)
+        cleanUpScreens()
+        net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="bash -c 'sudo python3 dns_resolver.py; exec bash'")
+        time.sleep(1)
+        run_b(net,custom_res=True)
         
     CLI(net)
     net.stop()
@@ -115,6 +124,8 @@ if __name__ == '__main__':
                 run(b=True)
             case 'c':
                 run(c=True)
+            case 'd':
+                run(d=True)
             case '_':
                 run()
     else:

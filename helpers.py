@@ -153,6 +153,11 @@ class DNSPacket:
         data += bytes(map(int, resolved_ip.split('.'))) # IPv4 address
         self.data = bytes(data)
         
+    
+    def get_id(self):
+        (transaction_id, flags, qd_len, an_len, ns_len, ar_len) = struct.unpack("!6H", self.data[:12])
+        return transaction_id
+    
     def visualize(self):
         data = self.data
         print("DNS Packet Overview".center(50,'='))
