@@ -296,9 +296,6 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 				ns_domain = authority.nsname
 				ns_ip = lookup_glue_ns(ns_domain, resp)
 				if ns_ip is not None:
-					if DNS_SERVER_CACHE is not None:
-						DNS_SERVER_CACHE.set(authority.name, ns_ip)
-
 					try:
 						final_ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 						assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
@@ -321,7 +318,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 						if ns_ip is not None:
 							if DNS_SERVER_CACHE is not None:
 								# Cache the NS record
-								DNS_SERVER_CACHE.set(authority.name, ns_ip)
+								DNS_SERVER_CACHE.set(ns_domain, ns_ip)
 
 							final_ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 							assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"

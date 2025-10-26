@@ -5402,3 +5402,271 @@
 2025-10-27 00:23:13.778124 - running-sigi.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
 2025-10-27 00:23:13.917887 - running-sigi.de - Iterative - 198.41.0.4 - Step: Root - RTT: 137.75134086608887ms - Cache: None
 2025-10-27 00:23:14.087890 - Resolution Complete - Status: Failure - Total Time: 0.309766s - Steps: 3 - Total Bytes Sent: 66 bytes
+2025-10-27 00:43:46.448205 - tuhafhaberler.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:43:46.620200 - tuhafhaberler.com - Iterative - 198.41.0.4 - Step: Root - RTT: 156.01038932800293ms - Cache: None
+2025-10-27 00:43:46.764379 - Resolution Complete - Status: Failure - Total Time: 0.316174s - Steps: 3 - Total Bytes Sent: 70 bytes
+2025-10-27 00:43:46.768873 - rtsab.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:43:46.897788 - rtsab.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 126.9083023071289ms - Cache: None
+2025-10-27 00:43:47.109843 - Resolution Complete - Status: Failure - Total Time: 0.339206s - Steps: 3 - Total Bytes Sent: 54 bytes
+2025-10-27 00:43:47.338984 - i-butterfly.ru - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:43:47.498046 - i-butterfly.ru - Iterative - 198.41.0.4 - Step: Root - RTT: 159.06143188476562ms - Cache: None
+2025-10-27 00:43:47.704293 - i-butterfly.ru - Iterative - 193.232.128.6 - Step: TLD - RTT: 199.42593574523926ms - Cache: None
+2025-10-27 00:43:47.713711 - sofia.ns.cloudflare.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:43:47.854356 - sofia.ns.cloudflare.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 138.98634910583496ms - Cache: None
+2025-10-27 00:43:47.900706 - sofia.ns.cloudflare.com - Iterative - 162.159.0.33 - Step: Authoritative - RTT: 46.35000228881836ms - Cache: None
+2025-10-27 00:43:47.902967 - Resolution Complete - Status: Success - Total Time: 0.189256s - Steps: 3 - Total Bytes Sent: 82 bytes
+2025-10-27 00:43:47.945199 - i-butterfly.ru - Iterative - 108.162.192.223 - Step: Authoritative - RTT: 41.214942932128906ms - Cache: None
+2025-10-27 00:43:47.949228 - Resolution Complete - Status: Success - Total Time: 0.609029s - Steps: 7 - Total Bytes Sent: 178 bytes
+2025-10-27 00:43:47.985371 - datepanchang.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:43:48.132226 - datepanchang.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 133.15081596374512ms - Cache: None
+2025-10-27 00:43:48.336619 - datepanchang.com - Iterative - 108.162.194.214 - Step: Authoritative - RTT: 202.88348197937012ms - Cache: None
+2025-10-27 00:43:48.340831 - Resolution Complete - Status: Success - Total Time: 0.35546s - Steps: 3 - Total Bytes Sent: 68 bytes
+2025-10-27 00:43:48.683732 - localhost.re - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:43:48.814998 - localhost.re - Iterative - 198.41.0.4 - Step: Root - RTT: 131.26635551452637ms - Cache: None
+2025-10-27 00:43:48.983172 - localhost.re - Iterative - 194.0.9.1 - Step: TLD - RTT: 154.58965301513672ms - Cache: None
+2025-10-27 00:43:48.994415 - hassan.ns.cloudflare.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:43:49.030430 - hassan.ns.cloudflare.com - Iterative - 162.159.0.33 - Step: TLD - RTT: 36.01479530334473ms - Cache: None
+2025-10-27 00:43:49.030430 - Resolution Complete - Status: Success - Total Time: 0.036015s - Steps: 2 - Total Bytes Sent: 42 bytes
+2025-10-27 00:43:49.054074 - localhost.re - Iterative - 108.162.195.149 - Step: Authoritative - RTT: 23.64349365234375ms - Cache: None
+2025-10-27 00:43:49.068575 - Resolution Complete - Status: Success - Total Time: 0.384843s - Steps: 6 - Total Bytes Sent: 132 bytes
+2025-10-27 00:43:49.215575 - daehepharma.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:43:49.348454 - daehepharma.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 128.83901596069336ms - Cache: None
+2025-10-27 00:43:49.522367 - Resolution Complete - Status: Failure - Total Time: 0.29982s - Steps: 3 - Total Bytes Sent: 66 bytes
+2025-10-27 00:43:49.548464 - ex-jw.org - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:43:49.693663 - ex-jw.org - Iterative - 198.41.0.4 - Step: Root - RTT: 138.73577117919922ms - Cache: None
+2025-10-27 00:43:49.768514 - ex-jw.org - Iterative - 199.249.112.1 - Step: TLD - RTT: 74.85151290893555ms - Cache: None
+2025-10-27 00:43:49.768514 - ns10.wixdns.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:43:49.905191 - ns10.wixdns.net - Iterative - 198.41.0.4 - Step: Root - RTT: 136.67678833007812ms - Cache: None
+2025-10-27 00:43:50.060437 - ns10.wixdns.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 146.01850509643555ms - Cache: None
+2025-10-27 00:43:53.073727 - ns10.wixdns.net - NA - 198.51.44.2 - Step: Authoritative - RTT: Nonems - Cache: None
+2025-10-27 00:43:53.092047 - ns10.wixdns.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 146.01850509643555ms - Cache: None
+2025-10-27 00:43:53.131757 - ns10.wixdns.net - Iterative - 198.51.45.2 - Step: Authoritative - RTT: 39.70932960510254ms - Cache: None
+2025-10-27 00:43:53.146062 - Resolution Complete - Status: Success - Total Time: 3.377548s - Steps: 5 - Total Bytes Sent: 132 bytes
+2025-10-27 00:43:53.164164 - ex-jw.org - Iterative - 216.239.36.100 - Step: Authoritative - RTT: 18.10169219970703ms - Cache: None
+2025-10-27 00:43:53.164807 - Resolution Complete - Status: Success - Total Time: 3.616343s - Steps: 9 - Total Bytes Sent: 213 bytes
+2025-10-27 00:43:53.283721 - us.tf - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:43:53.437059 - us.tf - Iterative - 198.41.0.4 - Step: Root - RTT: 153.33795547485352ms - Cache: None
+2025-10-27 00:43:53.579484 - us.tf - Iterative - 194.146.106.46 - Step: TLD - RTT: 142.4248218536377ms - Cache: None
+2025-10-27 00:43:53.595317 - ns2.idnscan.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:43:53.737804 - ns2.idnscan.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 140.4716968536377ms - Cache: None
+2025-10-27 00:43:53.737804 - ns1.domainers.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:43:53.886944 - ns1.domainers.de - Iterative - 198.41.0.4 - Step: Root - RTT: 145.12205123901367ms - Cache: None
+2025-10-27 00:43:54.053118 - ns1.domainers.de - Iterative - 194.0.0.53 - Step: TLD - RTT: 155.76434135437012ms - Cache: None
+2025-10-27 00:43:54.224711 - ns1.domainers.de - Iterative - 95.130.16.246 - Step: Authoritative - RTT: 171.59271240234375ms - Cache: None
+2025-10-27 00:43:54.228345 - Resolution Complete - Status: Success - Total Time: 0.490541s - Steps: 4 - Total Bytes Sent: 102 bytes
+2025-10-27 00:43:54.392701 - ns2.idnscan.net - Iterative - 95.130.16.246 - Step: Authoritative - RTT: 162.3361110687256ms - Cache: None
+2025-10-27 00:43:54.392701 - Resolution Complete - Status: Success - Total Time: 0.797384s - Steps: 7 - Total Bytes Sent: 168 bytes
+2025-10-27 00:43:57.394587 - us.tf - NA - 95.130.17.35 - Step: Authoritative - RTT: Nonems - Cache: None
+2025-10-27 00:43:57.396806 - us.tf - Iterative - 194.146.106.46 - Step: TLD - RTT: 142.4248218536377ms - Cache: None
+2025-10-27 00:43:57.396806 - ns1.idnscan.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:43:57.576827 - ns1.idnscan.net - Iterative - 95.130.16.246 - Step: TLD - RTT: 180.02033233642578ms - Cache: None
+2025-10-27 00:43:57.578658 - Resolution Complete - Status: Success - Total Time: 0.180021s - Steps: 2 - Total Bytes Sent: 33 bytes
+2025-10-27 00:44:00.583637 - us.tf - NA - 95.130.17.35 - Step: Authoritative - RTT: Nonems - Cache: None
+2025-10-27 00:44:00.585846 - Resolution Complete - Status: Failure - Total Time: 7.302125s - Steps: 14 - Total Bytes Sent: 293 bytes
+2025-10-27 00:44:00.730059 - informarexresistere.fr - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:44:00.861460 - informarexresistere.fr - Iterative - 198.41.0.4 - Step: Root - RTT: 131.40058517456055ms - Cache: None
+2025-10-27 00:44:01.030760 - informarexresistere.fr - Iterative - 194.146.106.46 - Step: TLD - RTT: 153.19561958312988ms - Cache: None
+2025-10-27 00:44:01.030760 - ns100.ovh.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:01.159108 - ns100.ovh.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 128.34739685058594ms - Cache: None
+2025-10-27 00:44:01.332996 - ns100.ovh.net - Iterative - 5.39.20.253 - Step: Authoritative - RTT: 156.59403800964355ms - Cache: None
+2025-10-27 00:44:01.332996 - Resolution Complete - Status: Success - Total Time: 0.302236s - Steps: 3 - Total Bytes Sent: 62 bytes
+2025-10-27 00:44:01.502442 - informarexresistere.fr - Iterative - 5.135.44.185 - Step: Authoritative - RTT: 169.44646835327148ms - Cache: None
+2025-10-27 00:44:01.507652 - Resolution Complete - Status: Success - Total Time: 0.777593s - Steps: 7 - Total Bytes Sent: 182 bytes
+2025-10-27 00:44:01.512175 - running-sigi.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:01.673922 - Resolution Complete - Status: Failure - Total Time: 0.161747s - Steps: 2 - Total Bytes Sent: 33 bytes
+2025-10-27 00:44:07.513524 - tuhafhaberler.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:07.678527 - Resolution Complete - Status: Failure - Total Time: 0.165003s - Steps: 2 - Total Bytes Sent: 35 bytes
+2025-10-27 00:44:07.681272 - rtsab.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:07.681272 - Resolution Complete - Status: Success - Total Time: 0.0s - Steps: 1 - Total Bytes Sent: 0 bytes
+2025-10-27 00:44:07.794420 - i-butterfly.ru - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:07.794420 - Resolution Complete - Status: Success - Total Time: 0.0s - Steps: 1 - Total Bytes Sent: 0 bytes
+2025-10-27 00:44:07.815912 - datepanchang.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:07.815912 - Resolution Complete - Status: Success - Total Time: 0.0s - Steps: 1 - Total Bytes Sent: 0 bytes
+2025-10-27 00:44:08.111071 - localhost.re - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:08.127151 - Resolution Complete - Status: Success - Total Time: 0.01608s - Steps: 1 - Total Bytes Sent: 0 bytes
+2025-10-27 00:44:08.237938 - daehepharma.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:08.237938 - Resolution Complete - Status: Success - Total Time: 0.0s - Steps: 1 - Total Bytes Sent: 0 bytes
+2025-10-27 00:44:08.254140 - ex-jw.org - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:08.254140 - Resolution Complete - Status: Success - Total Time: 0.0s - Steps: 1 - Total Bytes Sent: 0 bytes
+2025-10-27 00:44:08.327899 - us.tf - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:08.327899 - Resolution Complete - Status: Success - Total Time: 0.0s - Steps: 1 - Total Bytes Sent: 0 bytes
+2025-10-27 00:44:08.447557 - informarexresistere.fr - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:08.453581 - Resolution Complete - Status: Success - Total Time: 0.006024s - Steps: 1 - Total Bytes Sent: 0 bytes
+2025-10-27 00:44:08.453581 - running-sigi.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-27 00:44:08.628602 - Resolution Complete - Status: Failure - Total Time: 0.175021s - Steps: 2 - Total Bytes Sent: 33 bytes
+2025-10-27 00:51:06.782017 - tuhafhaberler.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:06.940942 - tuhafhaberler.com - Iterative - 198.41.0.4 - Step: Root - RTT: 156.95714950561523ms - Cache: None
+2025-10-27 00:51:07.074986 - Resolution Complete - Status: Failure - Total Time: 0.292969s - Steps: 3 - Total Bytes Sent: 70 bytes
+2025-10-27 00:51:07.074986 - rtsab.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:07.234533 - rtsab.com - Iterative - 198.41.0.4 - Step: Root - RTT: 159.5478057861328ms - Cache: None
+2025-10-27 00:51:07.381695 - rtsab.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 147.16196060180664ms - Cache: None
+2025-10-27 00:51:07.575382 - Resolution Complete - Status: Failure - Total Time: 0.500396s - Steps: 4 - Total Bytes Sent: 81 bytes
+2025-10-27 00:51:07.843491 - i-butterfly.ru - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:07.979832 - i-butterfly.ru - Iterative - 198.41.0.4 - Step: Root - RTT: 136.34061813354492ms - Cache: None
+2025-10-27 00:51:08.187889 - i-butterfly.ru - Iterative - 193.232.128.6 - Step: TLD - RTT: 202.77881622314453ms - Cache: None
+2025-10-27 00:51:08.190243 - fred.ns.cloudflare.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:08.343435 - fred.ns.cloudflare.com - Iterative - 198.41.0.4 - Step: Root - RTT: 153.19204330444336ms - Cache: None
+2025-10-27 00:51:08.474496 - fred.ns.cloudflare.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 131.06060028076172ms - Cache: None
+2025-10-27 00:51:08.525430 - fred.ns.cloudflare.com - Iterative - 162.159.0.33 - Step: Authoritative - RTT: 38.54775428771973ms - Cache: None
+2025-10-27 00:51:08.528661 - Resolution Complete - Status: Success - Total Time: 0.338418s - Steps: 4 - Total Bytes Sent: 120 bytes
+2025-10-27 00:51:08.558090 - i-butterfly.ru - Iterative - 173.245.59.113 - Step: Authoritative - RTT: 29.428958892822266ms - Cache: None
+2025-10-27 00:51:08.558090 - Resolution Complete - Status: Success - Total Time: 0.714599s - Steps: 8 - Total Bytes Sent: 216 bytes
+2025-10-27 00:51:08.580953 - datepanchang.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:08.719220 - datepanchang.com - Iterative - 198.41.0.4 - Step: Root - RTT: 138.26727867126465ms - Cache: None
+2025-10-27 00:51:08.864569 - datepanchang.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 140.28406143188477ms - Cache: None
+2025-10-27 00:51:09.104076 - datepanchang.com - Iterative - 108.162.194.214 - Step: Authoritative - RTT: 237.49899864196777ms - Cache: None
+2025-10-27 00:51:09.113001 - Resolution Complete - Status: Success - Total Time: 0.531151s - Steps: 4 - Total Bytes Sent: 102 bytes
+2025-10-27 00:51:09.524667 - localhost.re - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:09.665092 - localhost.re - Iterative - 198.41.0.4 - Step: Root - RTT: 140.4249668121338ms - Cache: None
+2025-10-27 00:51:09.831457 - localhost.re - Iterative - 194.0.9.1 - Step: TLD - RTT: 166.3649082183838ms - Cache: None
+2025-10-27 00:51:09.831457 - megan.ns.cloudflare.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:09.976970 - megan.ns.cloudflare.com - Iterative - 198.41.0.4 - Step: Root - RTT: 145.51281929016113ms - Cache: None
+2025-10-27 00:51:10.143794 - megan.ns.cloudflare.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 156.1741828918457ms - Cache: None
+2025-10-27 00:51:10.186152 - megan.ns.cloudflare.com - Iterative - 162.159.0.33 - Step: Authoritative - RTT: 40.830373764038086ms - Cache: None
+2025-10-27 00:51:10.190001 - Resolution Complete - Status: Success - Total Time: 0.358544s - Steps: 4 - Total Bytes Sent: 123 bytes
+2025-10-27 00:51:10.230726 - localhost.re - Iterative - 108.162.192.197 - Step: Authoritative - RTT: 38.706302642822266ms - Cache: None
+2025-10-27 00:51:10.230726 - Resolution Complete - Status: Success - Total Time: 0.706059s - Steps: 8 - Total Bytes Sent: 213 bytes
+2025-10-27 00:51:10.396130 - daehepharma.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:10.539985 - daehepharma.com - Iterative - 198.41.0.4 - Step: Root - RTT: 143.85557174682617ms - Cache: None
+2025-10-27 00:51:10.684170 - daehepharma.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 138.07988166809082ms - Cache: None
+2025-10-27 00:51:10.829637 - Resolution Complete - Status: Failure - Total Time: 0.433507s - Steps: 4 - Total Bytes Sent: 99 bytes
+2025-10-27 00:51:10.850122 - ex-jw.org - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:10.979231 - ex-jw.org - Iterative - 198.41.0.4 - Step: Root - RTT: 127.10070610046387ms - Cache: None
+2025-10-27 00:51:11.063170 - ex-jw.org - Iterative - 199.249.112.1 - Step: TLD - RTT: 83.9385986328125ms - Cache: None
+2025-10-27 00:51:11.063170 - ns11.wixdns.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:11.195220 - ns11.wixdns.net - Iterative - 198.41.0.4 - Step: Root - RTT: 132.0497989654541ms - Cache: None
+2025-10-27 00:51:11.362632 - ns11.wixdns.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 167.41156578063965ms - Cache: None
+2025-10-27 00:51:14.371160 - ns11.wixdns.net - NA - 198.51.44.2 - Step: Authoritative - RTT: Nonems - Cache: None
+2025-10-27 00:51:14.372830 - ns11.wixdns.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 167.41156578063965ms - Cache: None
+2025-10-27 00:51:14.419683 - ns11.wixdns.net - Iterative - 198.51.45.2 - Step: Authoritative - RTT: 46.85235023498535ms - Cache: None
+2025-10-27 00:51:14.422872 - Resolution Complete - Status: Success - Total Time: 3.359702s - Steps: 5 - Total Bytes Sent: 132 bytes
+2025-10-27 00:51:14.439507 - ex-jw.org - Iterative - 216.239.38.100 - Step: Authoritative - RTT: 14.096736907958984ms - Cache: None
+2025-10-27 00:51:14.444031 - Resolution Complete - Status: Success - Total Time: 3.593909s - Steps: 9 - Total Bytes Sent: 213 bytes
+2025-10-27 00:51:14.602304 - us.tf - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:14.743504 - us.tf - Iterative - 198.41.0.4 - Step: Root - RTT: 141.19982719421387ms - Cache: None
+2025-10-27 00:51:14.900977 - us.tf - Iterative - 194.146.106.46 - Step: TLD - RTT: 152.38499641418457ms - Cache: None
+2025-10-27 00:51:14.910489 - ns2.idnscan.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:15.074223 - ns2.idnscan.net - Iterative - 198.41.0.4 - Step: Root - RTT: 161.6530418395996ms - Cache: None
+2025-10-27 00:51:15.211620 - ns2.idnscan.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 131.26397132873535ms - Cache: None
+2025-10-27 00:51:15.211620 - ns1.domainers.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:15.358228 - ns1.domainers.de - Iterative - 198.41.0.4 - Step: Root - RTT: 139.18018341064453ms - Cache: None
+2025-10-27 00:51:15.512193 - ns1.domainers.de - Iterative - 194.0.0.53 - Step: TLD - RTT: 151.14927291870117ms - Cache: None
+2025-10-27 00:51:15.706091 - ns1.domainers.de - Iterative - 95.130.17.218 - Step: Authoritative - RTT: 193.89748573303223ms - Cache: None
+2025-10-27 00:51:15.708711 - Resolution Complete - Status: Success - Total Time: 0.497091s - Steps: 4 - Total Bytes Sent: 102 bytes
+2025-10-27 00:51:15.882954 - ns2.idnscan.net - Iterative - 95.130.16.246 - Step: Authoritative - RTT: 172.2266674041748ms - Cache: None
+2025-10-27 00:51:15.884964 - Resolution Complete - Status: Success - Total Time: 0.974475s - Steps: 8 - Total Bytes Sent: 201 bytes
+2025-10-27 00:51:18.890582 - us.tf - NA - 95.130.17.35 - Step: Authoritative - RTT: Nonems - Cache: None
+2025-10-27 00:51:18.890582 - us.tf - Iterative - 194.146.106.46 - Step: TLD - RTT: 152.38499641418457ms - Cache: None
+2025-10-27 00:51:18.890582 - ns1.idnscan.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:19.050780 - ns1.idnscan.net - Iterative - 198.41.0.4 - Step: Root - RTT: 160.19797325134277ms - Cache: None
+2025-10-27 00:51:19.191956 - ns1.idnscan.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 139.16373252868652ms - Cache: None
+2025-10-27 00:51:19.191956 - ns1.domainers.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:19.356134 - ns1.domainers.de - Iterative - 198.41.0.4 - Step: Root - RTT: 164.17717933654785ms - Cache: None
+2025-10-27 00:51:19.520058 - ns1.domainers.de - Iterative - 194.0.0.53 - Step: TLD - RTT: 159.04831886291504ms - Cache: None
+2025-10-27 00:51:19.663636 - ns1.domainers.de - Iterative - 144.76.91.137 - Step: Authoritative - RTT: 143.57781410217285ms - Cache: None
+2025-10-27 00:51:19.671810 - Resolution Complete - Status: Success - Total Time: 0.479854s - Steps: 4 - Total Bytes Sent: 102 bytes
+2025-10-27 00:51:19.840029 - ns1.idnscan.net - Iterative - 95.130.16.246 - Step: Authoritative - RTT: 168.21885108947754ms - Cache: None
+2025-10-27 00:51:19.840029 - Resolution Complete - Status: Success - Total Time: 0.949447s - Steps: 8 - Total Bytes Sent: 201 bytes
+2025-10-27 00:51:22.846403 - us.tf - NA - 95.130.17.35 - Step: Authoritative - RTT: Nonems - Cache: None
+2025-10-27 00:51:22.848948 - Resolution Complete - Status: Failure - Total Time: 8.246644s - Steps: 21 - Total Bytes Sent: 494 bytes
+2025-10-27 00:51:23.038252 - informarexresistere.fr - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:23.182730 - informarexresistere.fr - Iterative - 198.41.0.4 - Step: Root - RTT: 141.30115509033203ms - Cache: None
+2025-10-27 00:51:23.330514 - informarexresistere.fr - Iterative - 194.146.106.46 - Step: TLD - RTT: 144.6089744567871ms - Cache: None
+2025-10-27 00:51:23.343680 - dns100.ovh.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:23.481195 - dns100.ovh.net - Iterative - 198.41.0.4 - Step: Root - RTT: 134.9325180053711ms - Cache: None
+2025-10-27 00:51:23.621187 - dns100.ovh.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 131.84475898742676ms - Cache: None
+2025-10-27 00:51:23.792983 - dns100.ovh.net - Iterative - 5.39.20.253 - Step: Authoritative - RTT: 161.01908683776855ms - Cache: None
+2025-10-27 00:51:23.794658 - Resolution Complete - Status: Success - Total Time: 0.450978s - Steps: 4 - Total Bytes Sent: 96 bytes
+2025-10-27 00:51:23.962731 - informarexresistere.fr - Iterative - 5.135.250.177 - Step: Authoritative - RTT: 168.07270050048828ms - Cache: None
+2025-10-27 00:51:23.966782 - Resolution Complete - Status: Success - Total Time: 0.92853s - Steps: 8 - Total Bytes Sent: 216 bytes
+2025-10-27 00:51:23.970813 - running-sigi.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:24.106341 - running-sigi.de - Iterative - 198.41.0.4 - Step: Root - RTT: 135.5280876159668ms - Cache: None
+2025-10-27 00:51:24.271316 - Resolution Complete - Status: Failure - Total Time: 0.300503s - Steps: 3 - Total Bytes Sent: 66 bytes
+2025-10-27 00:51:35.637533 - tuhafhaberler.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:35.795650 - tuhafhaberler.com - Iterative - 198.41.0.4 - Step: Root - RTT: 158.11681747436523ms - Cache: None
+2025-10-27 00:51:35.928305 - Resolution Complete - Status: Failure - Total Time: 0.290772s - Steps: 3 - Total Bytes Sent: 70 bytes
+2025-10-27 00:51:35.933119 - rtsab.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:36.082067 - rtsab.com - Iterative - 198.41.0.4 - Step: Root - RTT: 140.761137008667ms - Cache: None
+2025-10-27 00:51:36.228533 - rtsab.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 145.4598903656006ms - Cache: None
+2025-10-27 00:51:36.411659 - Resolution Complete - Status: Failure - Total Time: 0.47854s - Steps: 4 - Total Bytes Sent: 81 bytes
+2025-10-27 00:51:36.544191 - i-butterfly.ru - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:36.680753 - i-butterfly.ru - Iterative - 198.41.0.4 - Step: Root - RTT: 134.55677032470703ms - Cache: None
+2025-10-27 00:51:36.888311 - i-butterfly.ru - Iterative - 193.232.128.6 - Step: TLD - RTT: 206.04944229125977ms - Cache: None
+2025-10-27 00:51:36.888311 - fred.ns.cloudflare.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:37.024611 - fred.ns.cloudflare.com - Iterative - 198.41.0.4 - Step: Root - RTT: 136.29961013793945ms - Cache: None
+2025-10-27 00:51:37.173955 - fred.ns.cloudflare.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 139.54687118530273ms - Cache: None
+2025-10-27 00:51:37.209981 - fred.ns.cloudflare.com - Iterative - 162.159.0.33 - Step: Authoritative - RTT: 33.49184989929199ms - Cache: None
+2025-10-27 00:51:37.209981 - Resolution Complete - Status: Success - Total Time: 0.32167s - Steps: 4 - Total Bytes Sent: 120 bytes
+2025-10-27 00:51:37.252717 - i-butterfly.ru - Iterative - 108.162.193.113 - Step: Authoritative - RTT: 42.73676872253418ms - Cache: None
+2025-10-27 00:51:37.254726 - Resolution Complete - Status: Success - Total Time: 0.710535s - Steps: 8 - Total Bytes Sent: 216 bytes
+2025-10-27 00:51:37.274160 - datepanchang.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:37.418321 - datepanchang.com - Iterative - 198.41.0.4 - Step: Root - RTT: 142.15612411499023ms - Cache: None
+2025-10-27 00:51:37.576582 - datepanchang.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 156.85772895812988ms - Cache: None
+2025-10-27 00:51:37.853650 - datepanchang.com - Iterative - 108.162.194.214 - Step: Authoritative - RTT: 275.23064613342285ms - Cache: None
+2025-10-27 00:51:37.856439 - Resolution Complete - Status: Success - Total Time: 0.581682s - Steps: 4 - Total Bytes Sent: 102 bytes
+2025-10-27 00:51:38.202642 - localhost.re - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:38.355421 - localhost.re - Iterative - 198.41.0.4 - Step: Root - RTT: 152.77910232543945ms - Cache: None
+2025-10-27 00:51:38.512837 - localhost.re - Iterative - 194.0.9.1 - Step: TLD - RTT: 157.41562843322754ms - Cache: None
+2025-10-27 00:51:38.512837 - hassan.ns.cloudflare.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:38.657981 - hassan.ns.cloudflare.com - Iterative - 198.41.0.4 - Step: Root - RTT: 130.43212890625ms - Cache: None
+2025-10-27 00:51:38.800153 - hassan.ns.cloudflare.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 126.51944160461426ms - Cache: None
+2025-10-27 00:51:38.856025 - hassan.ns.cloudflare.com - Iterative - 162.159.0.33 - Step: Authoritative - RTT: 35.730600357055664ms - Cache: None
+2025-10-27 00:51:38.856025 - Resolution Complete - Status: Success - Total Time: 0.343188s - Steps: 4 - Total Bytes Sent: 126 bytes
+2025-10-27 00:51:39.060160 - localhost.re - Iterative - 162.159.44.149 - Step: Authoritative - RTT: 204.13589477539062ms - Cache: None
+2025-10-27 00:51:39.060160 - Resolution Complete - Status: Success - Total Time: 0.857518s - Steps: 8 - Total Bytes Sent: 216 bytes
+2025-10-27 00:51:39.166268 - daehepharma.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:39.308693 - daehepharma.com - Iterative - 198.41.0.4 - Step: Root - RTT: 138.26560974121094ms - Cache: None
+2025-10-27 00:51:39.453931 - daehepharma.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 144.17266845703125ms - Cache: None
+2025-10-27 00:51:39.593007 - Resolution Complete - Status: Failure - Total Time: 0.426739s - Steps: 4 - Total Bytes Sent: 99 bytes
+2025-10-27 00:51:39.625511 - ex-jw.org - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:39.757138 - ex-jw.org - Iterative - 198.41.0.4 - Step: Root - RTT: 131.62708282470703ms - Cache: None
+2025-10-27 00:51:39.844932 - ex-jw.org - Iterative - 199.249.112.1 - Step: TLD - RTT: 87.79382705688477ms - Cache: None
+2025-10-27 00:51:39.846940 - ns11.wixdns.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:39.988766 - ns11.wixdns.net - Iterative - 198.41.0.4 - Step: Root - RTT: 141.82567596435547ms - Cache: None
+2025-10-27 00:51:40.138272 - ns11.wixdns.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 149.5060920715332ms - Cache: None
+2025-10-27 00:51:43.167803 - ns11.wixdns.net - NA - 198.51.44.2 - Step: Authoritative - RTT: Nonems - Cache: None
+2025-10-27 00:51:43.170103 - ns11.wixdns.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 149.5060920715332ms - Cache: None
+2025-10-27 00:51:43.217082 - ns11.wixdns.net - Iterative - 198.51.45.2 - Step: Authoritative - RTT: 43.33353042602539ms - Cache: None
+2025-10-27 00:51:43.220645 - Resolution Complete - Status: Success - Total Time: 3.373705s - Steps: 5 - Total Bytes Sent: 132 bytes
+2025-10-27 00:51:43.234012 - ex-jw.org - Iterative - 216.239.38.100 - Step: Authoritative - RTT: 13.367176055908203ms - Cache: None
+2025-10-27 00:51:43.242400 - Resolution Complete - Status: Success - Total Time: 3.616889s - Steps: 9 - Total Bytes Sent: 213 bytes
+2025-10-27 00:51:43.339495 - us.tf - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:43.490304 - us.tf - Iterative - 198.41.0.4 - Step: Root - RTT: 150.80952644348145ms - Cache: None
+2025-10-27 00:51:43.638125 - us.tf - Iterative - 194.146.106.46 - Step: TLD - RTT: 145.7977294921875ms - Cache: None
+2025-10-27 00:51:43.644134 - ns1.idnscan.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:43.775406 - ns1.idnscan.net - Iterative - 198.41.0.4 - Step: Root - RTT: 131.2720775604248ms - Cache: None
+2025-10-27 00:51:43.917316 - ns1.idnscan.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 141.90983772277832ms - Cache: None
+2025-10-27 00:51:43.921351 - ns1.domainers.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:44.063718 - ns1.domainers.de - Iterative - 198.41.0.4 - Step: Root - RTT: 140.35463333129883ms - Cache: None
+2025-10-27 00:51:44.217577 - ns1.domainers.de - Iterative - 194.0.0.53 - Step: TLD - RTT: 151.8533229827881ms - Cache: None
+2025-10-27 00:51:44.406704 - ns1.domainers.de - Iterative - 95.130.17.218 - Step: Authoritative - RTT: 182.30509757995605ms - Cache: None
+2025-10-27 00:51:44.408712 - Resolution Complete - Status: Success - Total Time: 0.487361s - Steps: 4 - Total Bytes Sent: 102 bytes
+2025-10-27 00:51:44.576428 - ns1.idnscan.net - Iterative - 95.130.16.246 - Step: Authoritative - RTT: 167.71578788757324ms - Cache: None
+2025-10-27 00:51:44.576428 - Resolution Complete - Status: Success - Total Time: 0.932294s - Steps: 8 - Total Bytes Sent: 201 bytes
+2025-10-27 00:51:47.580877 - us.tf - NA - 95.130.17.35 - Step: Authoritative - RTT: Nonems - Cache: None
+2025-10-27 00:51:47.580877 - us.tf - Iterative - 194.146.106.46 - Step: TLD - RTT: 145.7977294921875ms - Cache: None
+2025-10-27 00:51:47.588700 - ns2.idnscan.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:47.748676 - ns2.idnscan.net - Iterative - 198.41.0.4 - Step: Root - RTT: 157.46545791625977ms - Cache: None
+2025-10-27 00:51:47.887644 - ns2.idnscan.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 133.0111026763916ms - Cache: None
+2025-10-27 00:51:47.890858 - ns1.domainers.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:48.036261 - ns1.domainers.de - Iterative - 198.41.0.4 - Step: Root - RTT: 143.3699131011963ms - Cache: None
+2025-10-27 00:51:48.205660 - ns1.domainers.de - Iterative - 194.0.0.53 - Step: TLD - RTT: 165.52186012268066ms - Cache: None
+2025-10-27 00:51:48.380656 - ns1.domainers.de - Iterative - 217.146.22.194 - Step: Authoritative - RTT: 157.49025344848633ms - Cache: None
+2025-10-27 00:51:48.387723 - Resolution Complete - Status: Success - Total Time: 0.49358s - Steps: 4 - Total Bytes Sent: 102 bytes
+2025-10-27 00:51:48.563500 - ns2.idnscan.net - Iterative - 95.130.16.246 - Step: Authoritative - RTT: 173.8111972808838ms - Cache: None
+2025-10-27 00:51:48.571085 - Resolution Complete - Status: Success - Total Time: 0.982385s - Steps: 8 - Total Bytes Sent: 201 bytes
+2025-10-27 00:51:51.583034 - us.tf - NA - 95.130.17.35 - Step: Authoritative - RTT: Nonems - Cache: None
+2025-10-27 00:51:51.587991 - Resolution Complete - Status: Failure - Total Time: 8.248496s - Steps: 21 - Total Bytes Sent: 494 bytes
+2025-10-27 00:51:51.901860 - informarexresistere.fr - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:52.035804 - informarexresistere.fr - Iterative - 198.41.0.4 - Step: Root - RTT: 133.94451141357422ms - Cache: None
+2025-10-27 00:51:52.202294 - informarexresistere.fr - Iterative - 194.146.106.46 - Step: TLD - RTT: 154.78754043579102ms - Cache: None
+2025-10-27 00:51:52.207027 - ns100.ovh.net - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:52.347521 - ns100.ovh.net - Iterative - 198.41.0.4 - Step: Root - RTT: 138.34238052368164ms - Cache: None
+2025-10-27 00:51:52.486159 - ns100.ovh.net - Iterative - 192.55.83.30 - Step: TLD - RTT: 138.63825798034668ms - Cache: None
+2025-10-27 00:51:52.635682 - ns100.ovh.net - Iterative - 5.39.20.253 - Step: Authoritative - RTT: 147.51005172729492ms - Cache: None
+2025-10-27 00:51:52.649298 - Resolution Complete - Status: Success - Total Time: 0.442271s - Steps: 4 - Total Bytes Sent: 93 bytes
+2025-10-27 00:51:52.810603 - informarexresistere.fr - Iterative - 5.135.44.185 - Step: Authoritative - RTT: 161.30495071411133ms - Cache: None
+2025-10-27 00:51:52.810603 - Resolution Complete - Status: Success - Total Time: 0.908743s - Steps: 8 - Total Bytes Sent: 213 bytes
+2025-10-27 00:51:52.818770 - running-sigi.de - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-27 00:51:52.956499 - running-sigi.de - Iterative - 198.41.0.4 - Step: Root - RTT: 137.19749450683594ms - Cache: None
+2025-10-27 00:51:53.117824 - Resolution Complete - Status: Failure - Total Time: 0.299054s - Steps: 3 - Total Bytes Sent: 66 bytes
