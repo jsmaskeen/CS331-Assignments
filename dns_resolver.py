@@ -300,7 +300,11 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 						continue
 				else:
 					try:
-						ns_ip, _ = resolve_dns(tx_id, ns_domain, None, verbose, show_logs, depth=0, resolution_log=resolution_log, rec_desired=rec_desired)
+						ns_log = ResolutionLog()
+						ns_ip, _ = resolve_dns(tx_id, ns_domain, None, verbose, show_logs, depth=0, resolution_log=ns_log, rec_desired=rec_desired)
+						assert ns_log.resolution_end_time is not None, "NS resolution log should be ended in recursive call"
+						resolution_log.steps += ns_log.steps
+
 						if ns_ip is not None:
 							if DNS_SERVER_CACHE is not None:
 								# Cache the NS record
@@ -314,7 +318,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 							print(f"Error resolving NS {ns_domain} via root servers: {e}")
 						continue
 
-	assert resolution_log.resolution_end_time is None, "Resolution log should be not have ended"
+	assert resolution_log.resolution_end_time is None, f"Resolution log should be not have ended {domain_name}"
 
 	resolution_log.end_resolution("Failure")
 	resolution_log.append_to_file(LOG_FILE)
@@ -326,12 +330,12 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 # teachmyass.info
 # conda activate cs202 && python dns_resolver.py
 def test_pcaps():
-	domain = "www.facebook.com"
-	response = resolve_dns(0, domain, show_logs=True)
-	response = resolve_dns(0, "www.google.com", show_logs=True)
-	print(f"DNS response for {domain}: {response}")
-	exit(0)
-	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"][1:2]
+	# domain = "www.facebook.com"
+	# response = resolve_dns(0, domain, show_logs=True)
+	# response = resolve_dns(0, "www.google.com", show_logs=True)
+	# print(f"DNS response for {domain}: {response}")
+	# exit(0)
+	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"]
 	success = fail = 0
 	failed = []
 	# resolve_dns("mwzip.com", verbose=True)

@@ -37,9 +37,11 @@ class ResolutionLog:
         self.resolution_start_time = None
         self.resolution_end_time = None
         self.status = None
-        
-    def step(self):
+        self.sent_bytes = 0
+
+    def step(self, packet_size):
         self.steps += 1
+        self.sent_bytes += packet_size
 
     def start_resolution(self):
         self.resolution_start_time = datetime.datetime.now()
@@ -51,7 +53,7 @@ class ResolutionLog:
         self.status = status
 
     def __repr__(self):
-        return f"{datetime.datetime.now()} - Resolution Complete - Status: {self.status} - Total Time: {self.total_resolution_time}s - Steps: {self.steps}"
+        return f"{datetime.datetime.now()} - Resolution Complete - Status: {self.status} - Total Time: {self.total_resolution_time}s - Steps: {self.steps} - Total Packet Size: {self.sent_bytes} bytes"
     
     def append_to_file(self, filename):
         with open(filename, 'a') as f:
