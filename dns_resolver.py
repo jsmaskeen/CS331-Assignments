@@ -37,37 +37,99 @@ def lookup_glue_ns(ns_domain, dns_packet):
 			return socket.inet_ntoa(additional.rdata)
 	return None
 
-def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, depth=0, resolution_log=None):
+def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, depth=0, resolution_log=None, rec_desired=True):
 	if resolution_log is None:
 		resolution_log = ResolutionLog()
 		resolution_log.start_resolution()
+  
+	def get_step_name():
+		if depth == 0:
+			return "Root"
+		elif depth == 1:
+			return "TLD"
+		else:
+			return "Authoritative"
 
 	if ip is None:
-		# We are sure this is the first resolution step try to start somewhere from the cache if possible
+		# We are sure this is the first resolution step try to start somewhere from the cache if possible (skip some steps)
 		if DNS_SERVER_CACHE is not None:
+			resolution_log.step()
+
 			start_time = time.time()
-			cached_ip = DNS_SERVER_CACHE.get(domain_name)
+			cached_ip, is_final = DNS_SERVER_CACHE.get(domain_name)
 			end_time = time.time()
+			rtt = (end_time - start_time) * 1000  # in milliseconds
+
 			if cached_ip is not None:
-				rtt = (end_time - start_time) * 1000  # in milliseconds
 				if verbose:
 					print(f"Cache hit for {domain_name}: {cached_ip} (RTT: {rtt:.2f} ms)")
 				
+				log_item = LogItem(
+					timestamp=datetime.datetime.now(),
+					domain_name=domain_name,
+					resolution_mode="Cache",
+					ip=LOCAL_IP,
+					resolution_step="Cache",
+					response_or_referral="Response" if is_final else "Referral",
+					rtt=rtt,
+					cache_status="Hit"
+				)    
+				log_item.append_to_file(LOG_FILE)
     
+				if show_logs:
+					print(log_item)
+
+				if is_final:
+					resolution_log.end_resolution("Success")
+					resolution_log.append_to_file(LOG_FILE)
+
+					if show_logs:
+						print(resolution_log)
+
+					return cached_ip, None
+				else:
+					return resolve_dns(tx_id, domain_name, cached_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log)
+			else:
+				if verbose:
+					print(f"No cache entry for {domain_name}, starting from root servers.")
+				
+				log_item = LogItem(
+					timestamp=datetime.datetime.now(),
+					domain_name=domain_name,
+					resolution_mode="Cache",
+					ip=LOCAL_IP,
+					resolution_step="Cache",
+					response_or_referral=None,
+					rtt=rtt,
+					cache_status="Miss"
+				)    
+				log_item.append_to_file(LOG_FILE)
+    
+				if show_logs:
+					print(log_item)
 
 		for server in ROOT_NAME_SERVERS:
 			try: 
-				resp = resolve_dns(tx_id, domain_name, server, verbose, show_logs, depth=0, resolution_log=resolution_log)
+				resp = resolve_dns(tx_id, domain_name, server, verbose, show_logs, depth=0, resolution_log=resolution_log, rec_desired=rec_desired)
 			except RuntimeError as e:
 				if verbose:
 					print(f"Error resolving {domain_name} via {server}: {e}")
 				continue
 			return resp
 
+		resolution_log.end_resolution("Failure")
+		resolution_log.append_to_file(LOG_FILE)
+  
+		if show_logs:
+			print(resolution_log)
+
 		return None, None
-    
+	
+	resolution_log.step()
+	start_time = time.time()
 	dns_packet = dpkt.dns.DNS()
 	dns_packet.id = tx_id
+	dns_packet.rd = 1 if rec_desired else 0
 	dns_packet.qr = 0
 	dns_packet.qd = [dpkt.dns.DNS.Q(name=domain_name, type=dpkt.dns.DNS_A, cls=dpkt.dns.DNS_IN)]
 
@@ -80,6 +142,22 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 	except RuntimeError as e:
 		if verbose:
 			print(f"Error sending query to {ip}: {e}")
+   
+		log_item = LogItem(
+			timestamp=datetime.datetime.now(),
+			domain_name=domain_name,
+			resolution_mode="NA",
+			ip=ip,
+			resolution_step=get_step_name(),
+			response_or_referral="Timeout",
+			rtt=None,
+			cache_status=None
+		)
+		log_item.append_to_file(LOG_FILE)
+  
+		if show_logs:
+			print(log_item)
+   
 		raise e
 
 	assert resp is not None, "Response should not be None here"
@@ -87,21 +165,75 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 	if resp.qr != dpkt.dns.DNS_R:
 		if verbose:
 			print("Didn't receive a response packet")
+
+		log_item = LogItem(
+			timestamp=datetime.datetime.now(),
+			domain_name=domain_name,
+			resolution_mode="NA",
+			ip=ip,
+			resolution_step=get_step_name(),
+			response_or_referral="Invalid Response",
+			rtt=None,
+			cache_status=None
+		)
+		log_item.append_to_file(LOG_FILE)
+
+		if show_logs:
+			print(log_item)
+
 		return None, None
 
 	if verbose:
 		print("Response Packet:")
 		print_dns_packet(resp.pack())
   
+	end_time = time.time()
+	rtt = (end_time - start_time) * 1000  # in milliseconds
+	recursion_used = resp.ra == 1
+  
 	if len(resp.an) > 0:
 		for answer in resp.an:
 			if answer.type == dpkt.dns.DNS_A:
+				log_item = LogItem(
+					timestamp=datetime.datetime.now(),
+					domain_name=domain_name,
+					resolution_mode="Recursive" if recursion_used else "Iterative",
+					ip=ip,
+					resolution_step="Root" if depth == 0 else "TLD" if depth == 1 else "Authoritative",
+					response_or_referral="Response",
+					rtt=rtt,
+					cache_status=None
+				)
+
+				log_item.append_to_file(LOG_FILE)
+				resolution_log.end_resolution("Success")
+				resolution_log.append_to_file(LOG_FILE)
+
+				if show_logs:
+					print(log_item)
+					print(resolution_log)
+
 				return socket.inet_ntoa(answer.rdata), resp.pack()
 
 			elif answer.type == dpkt.dns.DNS_CNAME:
 				cname = answer.cname
+				log_item = LogItem(
+					timestamp=datetime.datetime.now(),
+					domain_name=domain_name,
+					resolution_mode="Recursive" if recursion_used else "Iterative",
+					ip=ip,
+					resolution_step=get_step_name(),
+					response_or_referral="CNAME",
+					rtt=rtt,
+					cache_status=None
+				)
+				log_item.append_to_file(LOG_FILE)
+
+				if show_logs:
+					print(log_item)
+
 				try: 
-					ip, final_resp = resolve_dns(tx_id, cname, ip, verbose, show_logs, depth + 1)
+					ip, final_resp = resolve_dns(tx_id, cname, ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 					if ip is not None:
 						return ip, final_resp
 				except RuntimeError as e:
@@ -112,9 +244,27 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 	if len(resp.ns) > 0:
 		for authority in resp.ns:
 			if authority.type == dpkt.dns.DNS_NS:
+				log_item = LogItem(
+					timestamp=datetime.datetime.now(),
+					domain_name=domain_name,
+					resolution_mode="Recursive" if recursion_used else "Iterative",
+					ip=ip,
+					resolution_step=get_step_name(),
+					response_or_referral="Referral",
+					rtt=rtt,
+					cache_status=None
+				)
+				log_item.append_to_file(LOG_FILE)
+
+				if show_logs:
+					print(log_item)
+    
 				ns_domain = authority.nsname
 				ns_ip = lookup_glue_ns(ns_domain, resp)
 				if ns_ip is not None:
+					if DNS_SERVER_CACHE is not None:
+						DNS_SERVER_CACHE.set(authority.name, ns_ip)
+
 					try:
 						ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1)
 						return ip, final_resp
@@ -126,21 +276,27 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					try:
 						ns_ip, _ = resolve_dns(tx_id, ns_domain, None, verbose, show_logs)
 						if ns_ip is not None:
+							if DNS_SERVER_CACHE is not None:
+								# Cache the NS record
+								DNS_SERVER_CACHE.set(authority.name, ns_ip)
+
 							ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs)
 							return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
 							print(f"Error resolving NS {ns_domain} via root servers: {e}")
 						continue
+
 	return None, None
 
 # teachmyass.info
 # conda activate cs202 && python dns_resolver.py
 def test_pcaps():
-	# domain = "stkpro.ru"
-	# response = resolve_dns(domain, verbose=True)
-	# print(f"DNS response for {domain}: {response}")
-	# exit(0)
+	domain = "www.facebook.com"
+	response = resolve_dns(0, domain, show_logs=True)
+	response = resolve_dns(0, "www.google.com", show_logs=True)
+	print(f"DNS response for {domain}: {response}")
+	exit(0)
 	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"][1:2]
 	success = fail = 0
 	failed = []
@@ -232,5 +388,6 @@ def start_server():
 			print("Socket closed.")
    
 if __name__ == "__main__":
-	test_pcaps()
+    DNS_SERVER_CACHE = DNSCache()
+    test_pcaps()
 	# start_server()
