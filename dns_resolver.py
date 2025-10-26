@@ -419,7 +419,8 @@ def handle_client(sock, data, client_address):
         sock.sendto(response_data, client_address)
         print(f"Resolved {domain_name} to {ip} and sent response to {client_address[0]}")
     else:
-        sock.sendto(data, client_address)  # Send back original query as failure indication
+        dns_pkt.set_response_bit()
+        sock.sendto(dns_pkt.data, client_address)  # Send back original query as failure indication
         print(f"Failed to resolve {domain_name}")
     
 

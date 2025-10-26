@@ -292,6 +292,13 @@ class DNSPacket:
         data += b'\x00\x04' # Data length 4 bytes
         data += bytes(map(int, resolved_ip.split('.'))) # IPv4 address
         self.data = bytes(data)
+        
+    def set_response_bit(self):
+        # change the bytes in self.data to add an answer section with the resolved_ip
+        # first 12 bytes = header
+        data = bytearray(self.data)
+        data[2] |= 0b10000000
+        self.data = bytes(data)
     
     def visualize(self):
         print_dns_packet(self.data)
