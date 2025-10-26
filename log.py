@@ -2,7 +2,7 @@ import datetime
 from filelock import FileLock
 
 class LogItem:
-    def __init__(self, timestamp, domain_name, resolution_mode, ip, resolution_step, response_or_referral, rtt, cache_status):
+    def __init__(self, timestamp, domain_name, resolution_mode, ip, resolution_step, response_or_referral, rtt, cache_status, res):
         self.timestamp = timestamp
         self.domain_name = domain_name
         self.resolution_mode = resolution_mode # Can be "Cache", "Recursive", "Iterative"
@@ -11,6 +11,7 @@ class LogItem:
         self.response_or_referral = response_or_referral # "Response" or "Referral" or "Cname"
         self.rtt = rtt
         self.cache_status = cache_status # None if not a cache lookup, else Hit or Miss
+        self.res = res
         
     def to_dict(self):
         return {
@@ -20,11 +21,12 @@ class LogItem:
 			"ip": self.ip,
 			"resolution_step": self.resolution_step,
 			"rtt": self.rtt,
-			"cache_status": self.cache_status
+			"cache_status": self.cache_status, 
+            "result": self.res
 		}
         
     def __repr__(self):
-        return f"{self.timestamp} - {self.domain_name} - {self.resolution_mode} - {self.ip} - Step: {self.resolution_step} - RTT: {self.rtt}ms - Cache: {self.cache_status}"
+        return f"[{self.timestamp}] Domain: {self.domain_name} - Mode: {self.resolution_mode} - IP: {self.ip} - Step: {self.resolution_step} - Time Taken: {self.rtt}ms - Cache: {self.cache_status} - Result: {self.res}"
 
     def append_to_file(self, filename):
         with FileLock(filename + ".lock"):
@@ -54,7 +56,7 @@ class ResolutionLog:
         self.status = status
 
     def __repr__(self):
-        return f"{datetime.datetime.now()} - Resolution Complete - Status: {self.status} - Total Time: {self.total_resolution_time}s - Steps: {self.steps} - Total Bytes Sent: {self.sent_bytes} bytes"
+        return f"[{datetime.datetime.now()}] Resolution Complete - Status: {self.status} - Total Time: {self.total_resolution_time}s - Number of DNS Servers Visited: {self.steps} - Total Bytes Sent: {self.sent_bytes} bytes"
     
     def append_to_file(self, filename):
         with open(filename, 'a') as f:

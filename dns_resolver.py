@@ -54,7 +54,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 	if ip is None:
 		# We are sure this is the first resolution step try to start somewhere from the cache if possible (skip some steps)
 		if DNS_SERVER_CACHE is not None and DNS_SERVER_CACHE.enabled:
-			resolution_log.step(0) # Cache lookup doesn't send any packet
+			# resolution_log.step(0) # Cache lookup doesn't send any packet to a DNS Server
 
 			start_time = time.time()
 			cached_ip, is_final = DNS_SERVER_CACHE.get(domain_name)
@@ -73,7 +73,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					resolution_step="Cache",
 					response_or_referral="Response" if is_final else "Referral",
 					rtt=rtt,
-					cache_status="Hit"
+					cache_status="Hit",
+					res=cached_ip
 				)
 				log_item.append_to_file(LOG_FILE)
     
@@ -121,7 +122,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					resolution_step="Cache",
 					response_or_referral=None,
 					rtt=rtt,
-					cache_status="Miss"
+					cache_status="Miss",
+					res=None
 				)
 				log_item.append_to_file(LOG_FILE)
 
@@ -173,7 +175,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 			resolution_step=get_step_name(),
 			response_or_referral="Timeout",
 			rtt=None,
-			cache_status=None
+			cache_status=None,
+			res=None
 		)
 		log_item.append_to_file(LOG_FILE)
   
@@ -196,7 +199,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 			resolution_step=get_step_name(),
 			response_or_referral="Invalid Response",
 			rtt=None,
-			cache_status=None
+			cache_status=None,
+			res=None
 		)
 		log_item.append_to_file(LOG_FILE)
 		resolution_log.end_resolution("Failure")
@@ -230,7 +234,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					resolution_step="Root" if depth == 0 else "TLD" if depth == 1 else "Authoritative",
 					response_or_referral="Response",
 					rtt=rtt,
-					cache_status=None
+					cache_status=None,
+					res=socket.inet_ntoa(answer.rdata)
 				)
 
 				log_item.append_to_file(LOG_FILE)
@@ -253,7 +258,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					resolution_step=get_step_name(),
 					response_or_referral="CNAME",
 					rtt=rtt,
-					cache_status=None
+					cache_status=None,
+					res=cname
 				)
 				log_item.append_to_file(LOG_FILE)
 
@@ -286,7 +292,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					resolution_step=get_step_name(),
 					response_or_referral="Referral",
 					rtt=rtt,
-					cache_status=None
+					cache_status=None,
+					res=authority.nsname
 				)
 				log_item.append_to_file(LOG_FILE)
 
@@ -347,10 +354,10 @@ def process_domain(id, domain_name):
 
 # conda activate cs202 && python dns_resolver.py
 def test_pcaps():
-	domain = "sp.gname.net"
+	domain = "localhost.re"
 	response = resolve_dns(0, domain, show_logs=True)
 	# response = resolve_dns(0, "www.google.com", show_logs=True)
-	print(f"DNS response for {domain}: {response}")
+	# print(f"DNS response for {domain}: {response}")
 	exit(0)
 	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"]
 	success = fail = 0
