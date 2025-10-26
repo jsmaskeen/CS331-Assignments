@@ -241,7 +241,7 @@ def test_pcaps():
 	# response = resolve_dns(domain, verbose=True)
 	# print(f"DNS response for {domain}: {response}")
 	# exit(0)
-	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"][2:3]
+	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"][1:2]
 	success = fail = 0
 	failed = []
 	# resolve_dns("mwzip.com", verbose=True)
@@ -252,7 +252,7 @@ def test_pcaps():
 			def process_domain(domain_name):
 				"""Process a single domain resolution"""
 				print(f"Resolving: {domain_name}")
-				response = resolve_dns(domain_name)
+				response, _ = resolve_dns(domain_name)
 				print(f"Response for {domain_name}: {response}")
 				return domain_name, response
 
@@ -333,5 +333,5 @@ def start_server():
 			print("Socket closed.")
    
 if __name__ == "__main__":
-	# test_pcaps()
-	start_server()
+	test_pcaps()
+	# start_server()
