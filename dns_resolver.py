@@ -1,3 +1,4 @@
+import argparse
 import time
 import datetime
 import dpkt
@@ -388,14 +389,14 @@ def test_pcaps():
 				
 				for future in as_completed(future_to_domain):
 					domain_name, response, log = future.result()
-					latency += log.total_resolution_time
 					if response is not None:
+						latency += log.total_resolution_time
 						success += 1
 					else:
 						fail += 1
 						failed.append(domain_name)
 
-	print(f"Total Success: {success}, Total Fail: {fail}, Average Latency: {latency / (success + fail) if success > 0 else 0}ms")
+	print(f"Total Success: {success}, Total Fail: {fail}, Average Latency: {latency / (success) if success > 0 else 0}ms")
 	if fail > 0:
 		print("Failed Domains:")
 		for domain in failed:
@@ -443,6 +444,11 @@ def start_server():
 			print("Socket closed.")
    
 if __name__ == "__main__":
-    # DNS_SERVER_CACHE = DNSCache()
+    parser = argparse.ArgumentParser(description="DNS Resolver")
+    parser.add_argument("--use-cache", action="store_true", help="Enable DNS caching")
+    parser.add_argument("--cache-size", type=int, default=None, help="Set DNS cache size limit")
+    args = parser.parse_args()
+    if args.use_cache:
+        DNS_SERVER_CACHE = DNSCache(size_limit=args.cache_size)
     test_pcaps()
-	# start_server()
+    # start_server()
