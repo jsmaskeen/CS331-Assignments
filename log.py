@@ -54,7 +54,7 @@ class ResolutionLog:
         self.status = status
 
     def __repr__(self):
-        return f"{datetime.datetime.now()} - Resolution Complete - Status: {self.status} - Total Time: {self.total_resolution_time}s - Steps: {self.steps} - Total Packet Size: {self.sent_bytes} bytes"
+        return f"{datetime.datetime.now()} - Resolution Complete - Status: {self.status} - Total Time: {self.total_resolution_time}s - Steps: {self.steps} - Total Bytes Sent: {self.sent_bytes} bytes"
     
     def append_to_file(self, filename):
         with open(filename, 'a') as f:
