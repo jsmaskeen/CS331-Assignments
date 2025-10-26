@@ -24,7 +24,7 @@ class LogItem:
 		}
         
     def __repr__(self):
-        return f"{self.timestamp} - {self.domain_name} - {self.resolution_mode} - {self.ip} - Step: {self.resolution_step} - RTT: {self.rtt}ms - Cache: {self.cache_status}"
+        return f"[{self.timestamp}] Domain: {self.domain_name} - Mode: {self.resolution_mode} - IP: {self.ip} - Step: {self.resolution_step} - Time Taken: {self.rtt}ms - Cache: {self.cache_status}"
 
     def append_to_file(self, filename):
         with FileLock(filename + ".lock"):
@@ -54,7 +54,7 @@ class ResolutionLog:
         self.status = status
 
     def __repr__(self):
-        return f"{datetime.datetime.now()} - Resolution Complete - Status: {self.status} - Total Time: {self.total_resolution_time}s - Steps: {self.steps} - Total Bytes Sent: {self.sent_bytes} bytes"
+        return f"[{datetime.datetime.now()}] Resolution Complete - Status: {self.status} - Total Time: {self.total_resolution_time}s - Number of DNS Servers Visited: {self.steps} - Total Bytes Sent: {self.sent_bytes} bytes"
     
     def append_to_file(self, filename):
         with open(filename, 'a') as f:

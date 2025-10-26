@@ -54,7 +54,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 	if ip is None:
 		# We are sure this is the first resolution step try to start somewhere from the cache if possible (skip some steps)
 		if DNS_SERVER_CACHE is not None and DNS_SERVER_CACHE.enabled:
-			resolution_log.step(0) # Cache lookup doesn't send any packet
+			# resolution_log.step(0) # Cache lookup doesn't send any packet to a DNS Server
 
 			start_time = time.time()
 			cached_ip, is_final = DNS_SERVER_CACHE.get(domain_name)
@@ -347,7 +347,7 @@ def process_domain(id, domain_name):
 
 # conda activate cs202 && python dns_resolver.py
 def test_pcaps():
-	domain = "sp.gname.net"
+	domain = "localhost.re"
 	response = resolve_dns(0, domain, show_logs=True)
 	# response = resolve_dns(0, "www.google.com", show_logs=True)
 	print(f"DNS response for {domain}: {response}")
