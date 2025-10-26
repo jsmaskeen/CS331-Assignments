@@ -16,7 +16,7 @@ LOCAL_PORT = 53
 BUFFER_SIZE = 512
 QUERY_TIMEOUT = 3.0
 LOG_FILE = "dns_resolver.log"
-DNS_SERVER_CACHE = None
+DNS_SERVER_CACHE = DNSCache()
 
 def send_query(ip, port, query):
 	with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
@@ -449,6 +449,7 @@ if __name__ == "__main__":
     parser.add_argument("--cache-size", type=int, default=None, help="Set DNS cache size limit")
     args = parser.parse_args()
     if args.use_cache:
-        DNS_SERVER_CACHE = DNSCache(size_limit=args.cache_size)
-    test_pcaps()
-    # start_server()
+        DNS_SERVER_CACHE.enable()
+        DNS_SERVER_CACHE.set_size_limit(args.cache_size)
+    # test_pcaps()
+    start_server()
