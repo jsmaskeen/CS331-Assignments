@@ -1,10 +1,10 @@
-2025-10-26 19:47:11.173074 - www.facebook.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
-2025-10-26 19:47:11.300944 - www.facebook.com - Iterative - 198.41.0.4 - Step: Root - RTT: 127.86984443664551ms - Cache: None
-2025-10-26 19:47:11.453215 - www.facebook.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 151.3662338256836ms - Cache: None
-2025-10-26 19:47:11.468596 - www.facebook.com - Iterative - 129.134.30.12 - Step: Authoritative - RTT: 15.381574630737305ms - Cache: None
-2025-10-26 19:47:11.477321 - star-mini.c10r.facebook.com - Iterative - 129.134.30.12 - Step: Authoritative - RTT: 8.724212646484375ms - Cache: None
-2025-10-26 19:47:11.484742 - Resolution Complete - Status: Success - Total Time: 0.024106s - Steps: 2
-2025-10-26 19:47:11.484742 - www.google.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
-2025-10-26 19:47:11.608493 - www.google.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 123.75116348266602ms - Cache: None
-2025-10-26 19:47:11.636806 - www.google.com - Iterative - 216.239.34.10 - Step: Authoritative - RTT: 28.31268310546875ms - Cache: None
-2025-10-26 19:47:11.640211 - Resolution Complete - Status: Success - Total Time: 0.028313s - Steps: 1
+2025-10-26 19:50:06.600233 - www.facebook.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-26 19:50:06.754468 - www.facebook.com - Iterative - 198.41.0.4 - Step: Root - RTT: 138.3988857269287ms - Cache: None
+2025-10-26 19:50:06.887154 - www.facebook.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 132.68542289733887ms - Cache: None
+2025-10-26 19:50:06.902710 - www.facebook.com - Iterative - 129.134.30.12 - Step: Authoritative - RTT: 15.556097030639648ms - Cache: None
+2025-10-26 19:50:06.933100 - star-mini.c10r.facebook.com - Iterative - 129.134.30.12 - Step: Authoritative - RTT: 30.390501022338867ms - Cache: None
+2025-10-26 19:50:06.934118 - Resolution Complete - Status: Success - Total Time: 0.333885s - Steps: 5
+2025-10-26 19:50:06.935117 - www.google.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-26 19:50:07.073499 - www.google.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 136.46173477172852ms - Cache: None
+2025-10-26 19:50:07.090268 - www.google.com - Iterative - 216.239.34.10 - Step: Authoritative - RTT: 16.768217086791992ms - Cache: None
+2025-10-26 19:50:07.092288 - Resolution Complete - Status: Success - Total Time: 0.157171s - Steps: 3

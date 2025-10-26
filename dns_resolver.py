@@ -88,7 +88,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 
 					return cached_ip, None
 				else:
-					return resolve_dns(tx_id, domain_name, cached_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log)
+					return resolve_dns(tx_id, domain_name, cached_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 			else:
 				if verbose:
 					print(f"No cache entry for {domain_name}, starting from root servers.")
@@ -266,7 +266,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 						DNS_SERVER_CACHE.set(authority.name, ns_ip)
 
 					try:
-						ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1)
+						ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 						return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
@@ -274,13 +274,13 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 						continue
 				else:
 					try:
-						ns_ip, _ = resolve_dns(tx_id, ns_domain, None, verbose, show_logs)
+						ns_ip, _ = resolve_dns(tx_id, ns_domain, None, verbose, show_logs, depth=0, resolution_log=resolution_log, rec_desired=rec_desired)
 						if ns_ip is not None:
 							if DNS_SERVER_CACHE is not None:
 								# Cache the NS record
 								DNS_SERVER_CACHE.set(authority.name, ns_ip)
 
-							ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs)
+							ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 							return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
