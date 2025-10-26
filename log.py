@@ -1,5 +1,4 @@
 import datetime
-import dpkt
 
 class LogItem:
     def __init__(self, timestamp, domain_name, resolution_mode, ip, resolution_step, response_or_referral, rtt, cache_status):
