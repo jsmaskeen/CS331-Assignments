@@ -1,0 +1,10 @@
+2025-10-26 19:52:22.295089 - www.facebook.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Miss
+2025-10-26 19:52:22.430962 - www.facebook.com - Iterative - 198.41.0.4 - Step: Root - RTT: 135.87307929992676ms - Cache: None
+2025-10-26 19:52:22.573785 - www.facebook.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 142.8227424621582ms - Cache: None
+2025-10-26 19:52:22.583917 - www.facebook.com - Iterative - 129.134.30.12 - Step: Authoritative - RTT: 10.131359100341797ms - Cache: None
+2025-10-26 19:52:22.615949 - star-mini.c10r.facebook.com - Iterative - 129.134.30.12 - Step: Authoritative - RTT: 32.03248977661133ms - Cache: None
+2025-10-26 19:52:22.615949 - Resolution Complete - Status: Success - Total Time: 0.32086s - Steps: 5
+2025-10-26 19:52:22.615949 - www.google.com - Cache - 10.0.0.5 - Step: Cache - RTT: 0.0ms - Cache: Hit
+2025-10-26 19:52:22.759587 - www.google.com - Iterative - 192.41.162.30 - Step: TLD - RTT: 143.63741874694824ms - Cache: None
+2025-10-26 19:52:22.775645 - www.google.com - Iterative - 216.239.34.10 - Step: Authoritative - RTT: 16.05820655822754ms - Cache: None
+2025-10-26 19:52:22.775645 - Resolution Complete - Status: Success - Total Time: 0.159696s - Steps: 3

@@ -14,7 +14,7 @@ LOCAL_IP = '10.0.0.5'
 LOCAL_PORT = 53
 BUFFER_SIZE = 512
 QUERY_TIMEOUT = 3.0
-LOG_FILE = "dns_resolution.log"
+LOG_FILE = "dns_resolver.log"
 DNS_SERVER_CACHE = None
 
 def send_query(ip, port, query):
@@ -73,7 +73,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					response_or_referral="Response" if is_final else "Referral",
 					rtt=rtt,
 					cache_status="Hit"
-				)    
+				)
 				log_item.append_to_file(LOG_FILE)
     
 				if show_logs:
@@ -86,9 +86,28 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					if show_logs:
 						print(resolution_log)
 
-					return cached_ip, None
+					resp = dpkt.dns.DNS()  # Placeholder for final response packet
+					resp.id = tx_id
+					resp.qr = 1
+					resp.aa = 1
+					resp.rcode = 0
+					resp.qd = [dpkt.dns.DNS.Q(name=domain_name, type=dpkt.dns.DNS_A, cls=dpkt.dns.DNS_IN)]
+					resp.an = [dpkt.dns.DNS.RR(name=domain_name, type=dpkt.dns.DNS_A, cls=dpkt.dns.DNS_IN, ttl=300, rdata=socket.inet_aton(cached_ip))]
+
+					return cached_ip, resp.pack()
 				else:
-					return resolve_dns(tx_id, domain_name, cached_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
+					try:
+						if verbose:
+							print(f"Cache provided referral for {domain_name}, continuing resolution from {cached_ip}.")
+						res = resolve_dns(tx_id, domain_name, cached_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
+
+						assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
+						return res
+					except RuntimeError as e:
+						if verbose:
+							print(f"Error resolving {domain_name} via cached referral {cached_ip}: {e} switching to root servers.")
+
+						assert resolution_log.resolution_end_time is None, "Resolution log should be not have ended in recursive call"
 			else:
 				if verbose:
 					print(f"No cache entry for {domain_name}, starting from root servers.")
@@ -102,9 +121,9 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					response_or_referral=None,
 					rtt=rtt,
 					cache_status="Miss"
-				)    
+				)
 				log_item.append_to_file(LOG_FILE)
-    
+
 				if show_logs:
 					print(log_item)
 
@@ -115,6 +134,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 				if verbose:
 					print(f"Error resolving {domain_name} via {server}: {e}")
 				continue
+
+			assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
 			return resp
 
 		resolution_log.end_resolution("Failure")
@@ -177,10 +198,13 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 			cache_status=None
 		)
 		log_item.append_to_file(LOG_FILE)
+		resolution_log.end_resolution("Failure")
+		resolution_log.append_to_file(LOG_FILE)
 
 		if show_logs:
 			print(log_item)
-
+			print(resolution_log)
+		
 		return None, None
 
 	if verbose:
@@ -235,6 +259,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 				try: 
 					ip, final_resp = resolve_dns(tx_id, cname, ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 					if ip is not None:
+						assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
 						return ip, final_resp
 				except RuntimeError as e:
 					if verbose:
@@ -267,6 +292,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 
 					try:
 						ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
+						assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
 						return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
@@ -281,11 +307,19 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 								DNS_SERVER_CACHE.set(authority.name, ns_ip)
 
 							ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
+							assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
 							return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
 							print(f"Error resolving NS {ns_domain} via root servers: {e}")
 						continue
+
+	assert resolution_log.resolution_end_time is None, "Resolution log should be not have ended"
+
+	resolution_log.end_resolution("Failure")
+	resolution_log.append_to_file(LOG_FILE)
+	if show_logs:
+		print(resolution_log)
 
 	return None, None
 
