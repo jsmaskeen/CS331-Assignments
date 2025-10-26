@@ -56,6 +56,13 @@ class DNSPacket:
         except Exception:
             return "error in parsing"
     
+    def get_id(self):
+        """Get the transaction ID from DNS packet header"""
+        data = self.data
+        if len(data) < 12:
+            raise ValueError("Too short to be DNS packet")
+        return struct.unpack("!H", data[0:2])[0]
+    
     def get_question_count(self):
         data = self.data
         if len(data) < 12:

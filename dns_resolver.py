@@ -9,7 +9,66 @@ ROOT_NAME_SERVERS = ["198.41.0.4", "170.247.170.2", "192.33.4.12", "199.7.91.13"
 LOCAL_IP = '10.0.0.5' 
 LOCAL_PORT = 53
 BUFFER_SIZE = 512
-QUERY_TIMEOUT = 5.0
+QUERY_TIMEOUT = 1.0
+
+class LogItem:
+    def __init__(self, timestamp, domain_name, resolution_mode, ip, resolution_step, rtt, cache_status):
+        self.timestamp = timestamp
+        self.domain_name = domain_name
+        self.resolution_mode = resolution_mode
+        self.ip = ip
+        self.resolution_step = resolution_step
+        self.rtt = rtt
+        self.cache_status = cache_status
+        
+    def to_dict(self):
+        return {
+			"timestamp": self.timestamp,
+			"domain_name": self.domain_name,
+			"resolution_mode": self.resolution_mode,
+			"ip": self.ip,
+			"resolution_step": self.resolution_step,
+			"rtt": self.rtt,
+			"cache_status": self.cache_status
+		}
+        
+    def __repr__(self):
+        return f"{self.timestamp} - {self.domain_name} - {self.resolution_mode} - {self.ip} - Step: {self.resolution_step} - RTT: {self.rtt}ms - Cache: {self.cache_status}"
+
+class ResolutionLog:
+    def __init__(self):
+        self.logs = []
+        self.total_resolution_time = None
+        self.resolution_start_time = None
+        self.resolution_end_time = None
+        self.status = None
+        
+    def add_log(self, log_item):
+        self.logs.append(log_item)
+
+    def start_resolution(self):
+        self.resolution_start_time = dpkt.dpkt_getts()
+
+    def end_resolution(self):
+        self.resolution_end_time = dpkt.dpkt_getts()
+        if self.resolution_start_time is not None:
+            self.total_resolution_time = self.resolution_end_time - self.resolution_start_time
+    
+    def set_status(self, status):
+        self.status = status
+    
+    def __repr__(self):
+        return f"Resolution Complete - Status: {self.status} - Total Time: {self.total_resolution_time}s - Steps: {len(self.logs)}"
+
+class DNSCache:
+    def __init__(self):
+        self.cache = {}
+
+    def get(self, domain_name):
+        return self.cache.get(domain_name, None)
+
+    def set(self, domain_name, ip):
+        self.cache[domain_name] = ip
 
 def print_dns_packet(packet):
 	def read_labels(pos):
@@ -142,22 +201,25 @@ def send_query(ip, port, query):
 		try:
 			sock.sendto(query, (ip, port))
 			response, _ = sock.recvfrom(BUFFER_SIZE)
-			return dpkt.dns.DNS(response)
+			dns_pkt = dpkt.dns.DNS(response)
+
+			assert dns_pkt.id == struct.unpack("!H", query[:2])[0], "Transaction ID mismatch"
+
+			return dns_pkt
 		except socket.timeout:
 			raise RuntimeError("Socket Timeout")
 
 def lookup_glue_ns(ns_domain, dns_packet):
-	# print(dns_packet)
 	for additional in dns_packet.ar:
 		if additional.type == dpkt.dns.DNS_A and additional.name.lower() == ns_domain.lower():
 			return socket.inet_ntoa(additional.rdata)
 	return None
 
-def resolve_dns(tx_id, domain_name, ip=None, verbose=False):
+def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, depth=0):
 	if ip is None:
 		for server in ROOT_NAME_SERVERS:
 			try: 
-				resp = resolve_dns(tx_id,domain_name, server, verbose)
+				resp = resolve_dns(tx_id, domain_name, server, verbose, show_logs, depth=0)
 			except RuntimeError as e:
 				if verbose:
 					print(f"Error resolving {domain_name} via {server}: {e}")
@@ -192,7 +254,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False):
 	if verbose:
 		print("Response Packet:")
 		print_dns_packet(resp.pack())
- 
+  
 	if len(resp.an) > 0:
 		for answer in resp.an:
 			if answer.type == dpkt.dns.DNS_A:
@@ -201,7 +263,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False):
 			elif answer.type == dpkt.dns.DNS_CNAME:
 				cname = answer.cname
 				try: 
-					ip, final_resp = resolve_dns(tx_id,cname, ip, verbose)
+					ip, final_resp = resolve_dns(tx_id, cname, ip, verbose, show_logs, depth + 1)
 					if ip is not None:
 						return ip, final_resp
 				except RuntimeError as e:
@@ -216,7 +278,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False):
 				ns_ip = lookup_glue_ns(ns_domain, resp)
 				if ns_ip is not None:
 					try:
-						ip, final_resp = resolve_dns(tx_id,domain_name, ns_ip, verbose)
+						ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1)
 						return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
@@ -224,9 +286,9 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False):
 						continue
 				else:
 					try:
-						ns_ip, _ = resolve_dns(tx_id,ns_domain, None, verbose)
+						ns_ip, _ = resolve_dns(tx_id, ns_domain, None, verbose, show_logs)
 						if ns_ip is not None:
-							ip, final_resp = resolve_dns(tx_id,domain_name, ns_ip,  verbose)
+							ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs)
 							return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
@@ -249,10 +311,10 @@ def test_pcaps():
 		print("Processing file:", filename)
 		with open(filename, "rb") as f:
 			pcap = dpkt.pcap.Reader(f)			
-			def process_domain(domain_name):
+			def process_domain(id, domain_name):
 				"""Process a single domain resolution"""
 				print(f"Resolving: {domain_name}")
-				response, _ = resolve_dns(domain_name)
+				response, _ = resolve_dns(id, domain_name)
 				print(f"Response for {domain_name}: {response}")
 				return domain_name, response
 
@@ -271,10 +333,11 @@ def test_pcaps():
 					continue
 				
 				domain_name = DNSPacket(udp.data).get_domain()
-				domains_to_resolve.append(domain_name)
+				tx_id = DNSPacket(udp.data).get_id()
+				domains_to_resolve.append((tx_id, domain_name))
 
 			with ThreadPoolExecutor(max_workers=10) as executor:
-				future_to_domain = {executor.submit(process_domain, domain): domain for domain in domains_to_resolve}
+				future_to_domain = {executor.submit(process_domain, tx_id, domain_name): domain_name for tx_id, domain_name in domains_to_resolve}
 				
 				for future in as_completed(future_to_domain):
 					domain_name, response = future.result()
@@ -297,7 +360,6 @@ def handle_client(sock, data, client_address):
         return
 	
     dns_pkt = DNSPacket(data)	
-    # dns_pkt.visualize()
     domain_name = dns_pkt.get_domain()
     tx_id = dns_pkt.get_id()
 
@@ -305,7 +367,6 @@ def handle_client(sock, data, client_address):
 
     ip, response_data = resolve_dns(tx_id,domain_name, verbose=False)
     if response_data is not None:
-    # DNSPacket(response_data).visualize()
         sock.sendto(response_data, client_address)
         print(f"Resolved {domain_name} to {ip} and sent response to {client_address[0]}")
     else:
