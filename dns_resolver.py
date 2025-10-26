@@ -444,9 +444,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="DNS Resolver")
     parser.add_argument("--use-cache", action="store_true", help="Enable DNS caching")
     parser.add_argument("--cache-size", type=int, default=None, help="Set DNS cache size limit")
+    parser.add_argument("--log-file", type=str, default="dns_resolver.log", help="Log file path")
     args = parser.parse_args()
     if args.use_cache:
         DNS_SERVER_CACHE.enable()
         DNS_SERVER_CACHE.set_size_limit(args.cache_size)
-    test_pcaps()
-    # start_server()
+    if args.log_file:
+        LOG_FILE = args.log_file
+    # test_pcaps()
+    start_server()

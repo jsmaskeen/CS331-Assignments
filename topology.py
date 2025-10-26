@@ -64,19 +64,22 @@ def run_a(net:Mininet):
     net.pingFull()
     ping_google_ip(net)
 
-def run_b(net:Mininet,custom_res=False):
+def run_b(net:Mininet,custom_res=False,without_cache=False):
     cleanUpScreens()
     for host in [i for i in net.hosts if (('dnsReslvr' not in i.name) and ('nat' not in i.name) )]:
         idx = host.name[1]
         if not custom_res:
             net.terms += makeTerm( host, 'host',cmd=f"""bash -c 'sudo resolvectl flush-caches;echo "Without cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/systemd/without_cache/H{idx};echo "With cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/systemd/with_cache/H{idx}; exec bash'""")
         else:
-            net.terms += makeTerm( host, 'host',cmd=f"""bash -c 'echo "Without resolver cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/without_cache/H{idx}; exec bash'""")
+            if without_cache:
+                net.terms += makeTerm( host, 'host',cmd=f"""bash -c 'echo "Without resolver cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/without_cache/H{idx}; exec bash'""")
+            else:
+                net.terms+= makeTerm(host,'host',cmd=f"""bash -c 'echo "With resolver cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/with_cache/H{idx};echo "With resolver cache 2nd time";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/with_cache/2nd_H{idx}; exec bash'""")
 
-def run(a=False,b=False,c=False,d=False):
+def run(a=False,b=False,c=False,d=False,without_cache=False):
     topo = PartA_Topology()
     net = Mininet(topo=topo, link=TCLink, switch=OVSSwitch, controller=OVSController)
-    net.addNAT().configDefault() # https://github.com/mininet/mininet/blob/master/examples/nat.py
+    net.addNAT(connect=net.getNodeByName('s2')).configDefault() # https://github.com/mininet/mininet/blob/master/examples/nat.py
     net.start()
 
     print("Adding default host resolver for each host.")
@@ -86,6 +89,8 @@ def run(a=False,b=False,c=False,d=False):
         if host.name!= 'nat0':
             host.cmd('echo "nameserver 10.0.0.6" > /etc/resolv.conf')
             host.cmd('python3 -m pip install dpkt --break-system-packages')
+        if host.name == 'dnsReslvr':
+            host.cmd('python3 -m pip install filelock --break-system-packages')
         
     print("\nNetwork setup complete. Hosts:")
     for host in net.hosts:
@@ -104,10 +109,15 @@ def run(a=False,b=False,c=False,d=False):
         dig_google(net)
     if d:
         change_dnsresovler_to_custom(net)
-        cleanUpScreens()
-        net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="bash -c 'sudo python3 dns_resolver.py; exec bash'")
-        time.sleep(1)
-        run_b(net,custom_res=True)
+        cleanUpScreens()                                                                         # --use-cache
+        if not without_cache:
+            net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --use-cache --log-file "DNS_resolver_cache.log"; exec bash'""")
+            time.sleep(1)
+            run_b(net,custom_res=True,without_cache=False)
+        else:
+            net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --log-file "DNS_resolver_no_cache.log"; exec bash'""")
+            time.sleep(1)
+            run_b(net,custom_res=True,without_cache=True)
         
     CLI(net)
     net.stop()
@@ -126,8 +136,10 @@ if __name__ == '__main__':
                 run(b=True)
             case 'c':
                 run(c=True)
-            case 'd':
-                run(d=True)
+            case 'd_no_cache':
+                run(d=True,without_cache=True)
+            case 'd_cache':
+                run(d=True,without_cache=False)
             case '_':
                 run()
     else:
