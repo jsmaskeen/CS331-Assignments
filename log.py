@@ -26,7 +26,7 @@ class LogItem:
 		}
         
     def __repr__(self):
-        return f"[{self.timestamp}] Domain: {self.domain_name} - Mode: {self.resolution_mode} - IP: {self.ip} - Step: {self.resolution_step} - Time Taken: {self.rtt}ms - Cache: {self.cache_status} - Result: {self.res}"
+        return f"[{self.timestamp}] Domain: {self.domain_name}, Mode: {self.resolution_mode}, IP: {self.ip}, Step: {self.resolution_step}, Result Type: {self.response_or_referral}, Time Taken: {self.rtt}ms, Cache: {self.cache_status}, Result: {self.res}"
 
     def append_to_file(self, filename):
         with FileLock(filename + ".lock"):
