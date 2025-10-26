@@ -339,7 +339,15 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 
 	return None, None
 
-# teachmyass.info
+def process_domain(id, domain_name):
+	"""Process a single domain resolution"""
+	print(f"Resolving: {domain_name}")
+	item = ResolutionLog()
+	item.start_resolution()
+	response, _ = resolve_dns(id, domain_name, resolution_log=item)
+	print(f"Response for {domain_name}: {response}")
+	return domain_name, response, item
+
 # conda activate cs202 && python dns_resolver.py
 def test_pcaps():
 	# domain = "www.facebook.com"
@@ -349,18 +357,13 @@ def test_pcaps():
 	# exit(0)
 	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"]
 	success = fail = 0
+	latency = 0
 	failed = []
 	# resolve_dns("mwzip.com", verbose=True)
 	for filename in filenames:
 		print("Processing file:", filename)
 		with open(filename, "rb") as f:
-			pcap = dpkt.pcap.Reader(f)			
-			def process_domain(id, domain_name):
-				"""Process a single domain resolution"""
-				print(f"Resolving: {domain_name}")
-				response, _ = resolve_dns(id, domain_name)
-				print(f"Response for {domain_name}: {response}")
-				return domain_name, response
+			pcap = dpkt.pcap.Reader(f)
 
 			domains_to_resolve = []
 			for ts, buf in pcap:
@@ -384,19 +387,19 @@ def test_pcaps():
 				future_to_domain = {executor.submit(process_domain, tx_id, domain_name): domain_name for tx_id, domain_name in domains_to_resolve}
 				
 				for future in as_completed(future_to_domain):
-					domain_name, response = future.result()
+					domain_name, response, log = future.result()
+					latency += log.total_resolution_time
 					if response is not None:
 						success += 1
 					else:
 						fail += 1
 						failed.append(domain_name)
 
-	print(f"Total Success: {success}, Total Fail: {fail}")
+	print(f"Total Success: {success}, Total Fail: {fail}, Average Latency: {latency / (success + fail) if success > 0 else 0}ms")
 	if fail > 0:
 		print("Failed Domains:")
 		for domain in failed:
-			print("-", domain)
-   
+			print("-", domain)   
    
 def handle_client(sock, data, client_address):
     if not is_dns_query(data):
@@ -406,14 +409,16 @@ def handle_client(sock, data, client_address):
     dns_pkt = DNSPacket(data)	
     domain_name = dns_pkt.get_domain()
     tx_id = dns_pkt.get_id()
+    recursion_desired = dns_pkt.get_recursion_desired()
 
     print(f"Received query for {domain_name} from {client_address[0]}")
 
-    ip, response_data = resolve_dns(tx_id,domain_name, verbose=False)
+    ip, response_data = resolve_dns(tx_id, domain_name, rec_desired=recursion_desired, verbose=False, show_logs=True)
     if response_data is not None:
         sock.sendto(response_data, client_address)
         print(f"Resolved {domain_name} to {ip} and sent response to {client_address[0]}")
     else:
+        sock.sendto(data, client_address)  # Send back original query as failure indication
         print(f"Failed to resolve {domain_name}")
     
 
@@ -438,6 +443,6 @@ def start_server():
 			print("Socket closed.")
    
 if __name__ == "__main__":
-    DNS_SERVER_CACHE = DNSCache()
+    # DNS_SERVER_CACHE = DNSCache()
     test_pcaps()
 	# start_server()

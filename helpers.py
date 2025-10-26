@@ -189,6 +189,13 @@ class DNSPacket:
             raise ValueError("Too short to be DNS packet")
         return struct.unpack("!H", data[0:2])[0]
     
+    def get_recursion_desired(self):
+        data = self.data
+        if len(data) < 12:
+            raise ValueError("Too short to be DNS packet")
+        flags = struct.unpack("!H", data[2:4])[0]
+        return (flags >> 8) & 1  # RD bit is the 8th bit in flags
+    
     def get_question_count(self):
         data = self.data
         if len(data) < 12:
@@ -285,11 +292,6 @@ class DNSPacket:
         data += b'\x00\x04' # Data length 4 bytes
         data += bytes(map(int, resolved_ip.split('.'))) # IPv4 address
         self.data = bytes(data)
-        
-    
-    def get_id(self):
-        (transaction_id, flags, qd_len, an_len, ns_len, ar_len) = struct.unpack("!6H", self.data[:12])
-        return transaction_id
     
     def visualize(self):
         print_dns_packet(self.data)
