@@ -58,14 +58,14 @@ def resolve_dns_queries(pcap_path):
                     end_time = time.time()
                     latency = (end_time - start_time) * 1000 # in milliseconds
                     latencies.append(latency)
-                    successes.append(domain)
+                    successes.append((domain,latency))
                     success_count += 1
                     sum_of_pkt_sizes+= len(udp.data)
                     print(f"Success: {domain}{' '*20}\r",end='')
                 except (subprocess.CalledProcessError, subprocess.TimeoutExpired, NoRecords_sad_emoji):
                     fail_count += 1
                     print(f"Failed: {domain}{' '*20}\r",end='')
-                    failed.append(domain)
+                    failed.append((domain,None))
     
     print()
     # print(failed)
@@ -95,9 +95,9 @@ def main():
     print(f"                         {throug_print}")
     print("="*35)
     with open(save_path + "_success.json", 'w') as f:
-        f.write(json.dumps(successes_dom))
+        f.write(json.dumps(successes_dom,indent=4))
     with open(save_path + "_failed.json", 'w') as f:
-        f.write(json.dumps(failed_dom))
+        f.write(json.dumps(failed_dom,indent=4))
 
 if __name__ == "__main__":
     main()

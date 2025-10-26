@@ -42,7 +42,6 @@ class PartA_Topology(Topo):
 def change_dnsresovler_to_custom(net):
     print("Adding 10.0.0.5 nameserver as resolver for each host.\n")
     for host in net.hosts:
-        if host.name != 'dnsReslvr':
             host.cmd(f'echo "nameserver 10.0.0.5" > /etc/resolv.conf')
             
 
@@ -55,8 +54,11 @@ def ping_google_ip(net:Mininet):
 def dig_google(net:Mininet):
     hosts = [i for i in net.hosts if (('dnsReslvr' not in i.name) and ('nat' not in i.name) )]
     for i in hosts:
-        out = i.cmd('dig www.google.com A')
-        print(f"{i.name} dig www.google.com A\n{out}")
+        out = i.cmd('dig +noall +answer www.google.com A')
+        if out == '':
+            print("Failed Resolution")
+        else:
+            print(f"{i.name} dig +noall +answer www.google.com A\n{out}")
 
 def run_a(net:Mininet):
     net.pingFull()
