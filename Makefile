@@ -8,8 +8,12 @@ b:
 	sudo python3 $(TOPO) b
 c:
 	sudo python3 $(TOPO) c
-d:
-	sudo python3 $(TOPO) d
+	
+d_no_cache:
+	sudo python3 $(TOPO) d_no_cache
+
+d_cache:
+	sudo python3 $(TOPO) d_cache
 	
 run:
 	sudo python3 $(TOPO)
