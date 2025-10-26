@@ -153,11 +153,11 @@ def lookup_glue_ns(ns_domain, dns_packet):
 			return socket.inet_ntoa(additional.rdata)
 	return None
 
-def resolve_dns(domain_name, ip=None, verbose=False):
+def resolve_dns(tx_id, domain_name, ip=None, verbose=False):
 	if ip is None:
 		for server in ROOT_NAME_SERVERS:
 			try: 
-				resp = resolve_dns(domain_name, server, verbose)
+				resp = resolve_dns(tx_id,domain_name, server, verbose)
 			except RuntimeError as e:
 				if verbose:
 					print(f"Error resolving {domain_name} via {server}: {e}")
@@ -167,6 +167,7 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 		return None, None
     
 	dns_packet = dpkt.dns.DNS()
+	dns_packet.id = tx_id
 	dns_packet.qr = 0
 	dns_packet.qd = [dpkt.dns.DNS.Q(name=domain_name, type=dpkt.dns.DNS_A, cls=dpkt.dns.DNS_IN)]
 
@@ -200,7 +201,7 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 			elif answer.type == dpkt.dns.DNS_CNAME:
 				cname = answer.cname
 				try: 
-					ip, final_resp = resolve_dns(cname, ip, verbose)
+					ip, final_resp = resolve_dns(tx_id,cname, ip, verbose)
 					if ip is not None:
 						return ip, final_resp
 				except RuntimeError as e:
@@ -215,7 +216,7 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 				ns_ip = lookup_glue_ns(ns_domain, resp)
 				if ns_ip is not None:
 					try:
-						ip, final_resp = resolve_dns(domain_name, ns_ip, verbose)
+						ip, final_resp = resolve_dns(tx_id,domain_name, ns_ip, verbose)
 						return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
@@ -223,9 +224,9 @@ def resolve_dns(domain_name, ip=None, verbose=False):
 						continue
 				else:
 					try:
-						ns_ip, _ = resolve_dns(ns_domain, None, verbose)
+						ns_ip, _ = resolve_dns(tx_id,ns_domain, None, verbose)
 						if ns_ip is not None:
-							ip, final_resp = resolve_dns(domain_name, ns_ip,  verbose)
+							ip, final_resp = resolve_dns(tx_id,domain_name, ns_ip,  verbose)
 							return ip, final_resp
 					except RuntimeError as e:
 						if verbose:
@@ -288,6 +289,28 @@ def test_pcaps():
 		print("Failed Domains:")
 		for domain in failed:
 			print("-", domain)
+   
+   
+def handle_client(sock, data, client_address):
+    if not is_dns_query(data):
+        print(f"Received non-DNS query from {client_address[0]}, ignoring.")
+        return
+	
+    dns_pkt = DNSPacket(data)	
+    # dns_pkt.visualize()
+    domain_name = dns_pkt.get_domain()
+    tx_id = dns_pkt.get_id()
+
+    print(f"Received query for {domain_name} from {client_address[0]}")
+
+    ip, response_data = resolve_dns(tx_id,domain_name, verbose=False)
+    if response_data is not None:
+    # DNSPacket(response_data).visualize()
+        sock.sendto(response_data, client_address)
+        print(f"Resolved {domain_name} to {ip} and sent response to {client_address[0]}")
+    else:
+        print(f"Failed to resolve {domain_name}")
+    
 
 def start_server():
 	print(f"Starting DNS Resolver on {LOCAL_IP}:{LOCAL_PORT}...")
@@ -300,19 +323,7 @@ def start_server():
 
 		while True:
 			data, client_address = sock.recvfrom(BUFFER_SIZE)
-			if not is_dns_query(data):
-				print(f"Received non-DNS query from {client_address[0]}, ignoring.")
-				continue
-
-			domain_name = DNSPacket(data).get_domain()
-			print(f"Received query for {domain_name} from {client_address[0]}")
-
-			ip, response_data = resolve_dns(domain_name, verbose=False)
-			if response_data is not None:
-				sock.sendto(response_data, client_address)
-				print(f"Resolved {domain_name} to {ip} and sent response to {client_address[0]}")
-			else:
-				print(f"Failed to resolve {domain_name}")
+			threading.Thread(target=handle_client, args=(sock, data, client_address)).start()
 
 	except Exception as e:
 		print(f"\nAn error occurred: {e}")
