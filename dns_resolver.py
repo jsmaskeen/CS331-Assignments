@@ -53,7 +53,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 
 	if ip is None:
 		# We are sure this is the first resolution step try to start somewhere from the cache if possible (skip some steps)
-		if DNS_SERVER_CACHE is not None:
+		if DNS_SERVER_CACHE is not None and DNS_SERVER_CACHE.enabled:
 			resolution_log.step(0) # Cache lookup doesn't send any packet
 
 			start_time = time.time()
@@ -448,7 +448,5 @@ if __name__ == "__main__":
     if args.use_cache:
         DNS_SERVER_CACHE.enable()
         DNS_SERVER_CACHE.set_size_limit(args.cache_size)
-    else:
-        DNS_SERVER_CACHE = None
     test_pcaps()
     # start_server()
