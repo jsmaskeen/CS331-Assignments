@@ -224,7 +224,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 		for answer in resp.an:
 			if answer.type == dpkt.dns.DNS_A:
 				if DNS_SERVER_CACHE is not None:
-					DNS_SERVER_CACHE.set(domain_name, socket.inet_ntoa(answer.rdata))
+					DNS_SERVER_CACHE.set(domain_name, socket.inet_ntoa(answer.rdata), True)
 
 				log_item = LogItem(
 					timestamp=datetime.datetime.now(),
@@ -271,8 +271,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					if resolved_ip is not None:
 
 						if DNS_SERVER_CACHE is not None:
-							DNS_SERVER_CACHE.set(cname, resolved_ip)
-							DNS_SERVER_CACHE.set(domain_name, resolved_ip)
+							DNS_SERVER_CACHE.set(cname, resolved_ip, True)
+							DNS_SERVER_CACHE.set(domain_name, resolved_ip, True)
 
 						assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
 						return resolved_ip, final_resp
@@ -303,12 +303,11 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 				ns_domain = authority.nsname
 				ns_ip = lookup_glue_ns(ns_domain, resp)
 				if ns_ip is not None:
-					# TODO: Fix this
+					# TODO: Fix this: If it is scoreboard.interiit.in and interiit.in, then the nameserver name is same as interiit.in
 					if DNS_SERVER_CACHE is not None:
 						# Cache the NS record
-						if authority.name != ns_domain:
-							DNS_SERVER_CACHE.set(authority.name, ns_ip)
-						DNS_SERVER_CACHE.set(ns_domain, ns_ip)
+						DNS_SERVER_CACHE.set(authority.name, ns_ip, False)
+						DNS_SERVER_CACHE.set(ns_domain, ns_ip, True)
 
 					try:
 						final_ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
@@ -332,9 +331,8 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 						if ns_ip is not None:
 							if DNS_SERVER_CACHE is not None:
 								# Cache the NS record
-								if authority.name != ns_domain:
-									DNS_SERVER_CACHE.set(authority.name, ns_ip)
-								DNS_SERVER_CACHE.set(ns_domain, ns_ip)
+								DNS_SERVER_CACHE.set(authority.name, ns_ip, False)
+								DNS_SERVER_CACHE.set(ns_domain, ns_ip, True)
         
 							final_ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 							assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"

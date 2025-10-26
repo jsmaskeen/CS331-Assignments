@@ -15,7 +15,7 @@ class DNSCache:
 		
 		if self.cache.get(domain_name.lower()):
 			self.frequencies[domain_name.lower()] += 1
-			return self.cache[domain_name.lower()], True
+			return self.cache[domain_name.lower()]
 		
 		domain_name = domain_name.lower().split('.')
 
@@ -23,11 +23,11 @@ class DNSCache:
 			suffix = '.'.join(domain_name[i:])
 			if suffix in self.cache:
 				self.frequencies[suffix] += 1
-				return self.cache[suffix], False
+				return self.cache[suffix]
 
 		return None, False
 
-	def set(self, domain_suff, ip):
+	def set(self, domain_suff, ip, is_addr):
 		if self.enabled is False:
 			return
 		if domain_suff.endswith('.'):
@@ -40,7 +40,7 @@ class DNSCache:
 			del self.cache[lfu_key]
 			del self.frequencies[lfu_key]
 		
-		self.cache[domain_suff] = ip
+		self.cache[domain_suff] = (ip, is_addr)
 		self.frequencies[domain_suff] += 1
 
 	def enable(self):
