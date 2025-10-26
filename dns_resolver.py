@@ -53,7 +53,7 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 	if ip is None:
 		# We are sure this is the first resolution step try to start somewhere from the cache if possible (skip some steps)
 		if DNS_SERVER_CACHE is not None:
-			resolution_log.step()
+			resolution_log.step(0) # Cache lookup doesn't send any packet
 
 			start_time = time.time()
 			cached_ip, is_final = DNS_SERVER_CACHE.get(domain_name)
@@ -146,13 +146,13 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 
 		return None, None
 	
-	resolution_log.step()
 	start_time = time.time()
 	dns_packet = dpkt.dns.DNS()
 	dns_packet.id = tx_id
 	dns_packet.rd = 1 if rec_desired else 0
 	dns_packet.qr = 0
 	dns_packet.qd = [dpkt.dns.DNS.Q(name=domain_name, type=dpkt.dns.DNS_A, cls=dpkt.dns.DNS_IN)]
+	resolution_log.step(len(dns_packet.pack()))
 
 	if verbose:
 		print(f"Request Packet, sent to ip: {ip}:")
@@ -218,6 +218,9 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 	if len(resp.an) > 0:
 		for answer in resp.an:
 			if answer.type == dpkt.dns.DNS_A:
+				if DNS_SERVER_CACHE is not None:
+					DNS_SERVER_CACHE.set(domain_name, socket.inet_ntoa(answer.rdata))
+
 				log_item = LogItem(
 					timestamp=datetime.datetime.now(),
 					domain_name=domain_name,
@@ -257,10 +260,15 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 					print(log_item)
 
 				try: 
-					ip, final_resp = resolve_dns(tx_id, cname, ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
-					if ip is not None:
+					resolved_ip, final_resp = resolve_dns(tx_id, cname, ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
+					if resolved_ip is not None:
+
+						if DNS_SERVER_CACHE is not None:
+							DNS_SERVER_CACHE.set(cname, resolved_ip)
+							DNS_SERVER_CACHE.set(domain_name, resolved_ip)
+
 						assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
-						return ip, final_resp
+						return resolved_ip, final_resp
 				except RuntimeError as e:
 					if verbose:
 						print(f"Error resolving CNAME {cname} via {ip}: {e}")
@@ -301,9 +309,13 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 				else:
 					try:
 						ns_log = ResolutionLog()
+						ns_log.start_resolution()
 						ns_ip, _ = resolve_dns(tx_id, ns_domain, None, verbose, show_logs, depth=0, resolution_log=ns_log, rec_desired=rec_desired)
+
 						assert ns_log.resolution_end_time is not None, "NS resolution log should be ended in recursive call"
+
 						resolution_log.steps += ns_log.steps
+						resolution_log.sent_bytes += ns_log.sent_bytes
 
 						if ns_ip is not None:
 							if DNS_SERVER_CACHE is not None:
