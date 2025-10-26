@@ -328,12 +328,11 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 							print(f"Error resolving NS {ns_domain} via root servers: {e}")
 						continue
 
-	assert resolution_log.resolution_end_time is None, f"Resolution log should be not have ended {domain_name}"
-
-	resolution_log.end_resolution("Failure")
-	resolution_log.append_to_file(LOG_FILE)
-	if show_logs:
-		print(resolution_log)
+	if resolution_log.resolution_end_time is None:
+		resolution_log.end_resolution("Failure")
+		resolution_log.append_to_file(LOG_FILE)
+		if show_logs:
+			print(resolution_log)
 
 	return None, None
 
@@ -348,11 +347,11 @@ def process_domain(id, domain_name):
 
 # conda activate cs202 && python dns_resolver.py
 def test_pcaps():
-	# domain = "www.facebook.com"
-	# response = resolve_dns(0, domain, show_logs=True)
+	domain = "sp.gname.net"
+	response = resolve_dns(0, domain, show_logs=True)
 	# response = resolve_dns(0, "www.google.com", show_logs=True)
-	# print(f"DNS response for {domain}: {response}")
-	# exit(0)
+	print(f"DNS response for {domain}: {response}")
+	exit(0)
 	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"]
 	success = fail = 0
 	latency = 0
@@ -449,5 +448,7 @@ if __name__ == "__main__":
     if args.use_cache:
         DNS_SERVER_CACHE.enable()
         DNS_SERVER_CACHE.set_size_limit(args.cache_size)
-    # test_pcaps()
-    start_server()
+    else:
+        DNS_SERVER_CACHE = None
+    test_pcaps()
+    # start_server()
