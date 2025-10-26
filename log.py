@@ -1,4 +1,5 @@
 import datetime
+from filelock import FileLock
 
 class LogItem:
     def __init__(self, timestamp, domain_name, resolution_mode, ip, resolution_step, response_or_referral, rtt, cache_status):
@@ -26,8 +27,9 @@ class LogItem:
         return f"{self.timestamp} - {self.domain_name} - {self.resolution_mode} - {self.ip} - Step: {self.resolution_step} - RTT: {self.rtt}ms - Cache: {self.cache_status}"
 
     def append_to_file(self, filename):
-        with open(filename, 'a') as f:
-            f.write(repr(self) + '\n')
+        with FileLock(filename + ".lock"):
+            with open(filename, 'a') as f:
+                f.write(repr(self) + '\n')
 
 class ResolutionLog:
     def __init__(self):
