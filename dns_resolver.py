@@ -299,9 +299,9 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 						DNS_SERVER_CACHE.set(authority.name, ns_ip)
 
 					try:
-						ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
+						final_ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 						assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
-						return ip, final_resp
+						return final_ip, final_resp
 					except RuntimeError as e:
 						if verbose:
 							print(f"Error resolving {domain_name} via {ns_ip}: {e}")
@@ -322,9 +322,9 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 								# Cache the NS record
 								DNS_SERVER_CACHE.set(authority.name, ns_ip)
 
-							ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
+							final_ip, final_resp = resolve_dns(tx_id, domain_name, ns_ip, verbose, show_logs, depth + 1, resolution_log=resolution_log, rec_desired=rec_desired)
 							assert resolution_log.resolution_end_time is not None, "Resolution log should be ended in recursive call"
-							return ip, final_resp
+							return final_ip, final_resp
 					except RuntimeError as e:
 						if verbose:
 							print(f"Error resolving NS {ns_domain} via root servers: {e}")
