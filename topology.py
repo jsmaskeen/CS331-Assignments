@@ -76,7 +76,16 @@ def run_b(net:Mininet,custom_res=False,without_cache=False):
             else:
                 net.terms+= makeTerm(host,'host',cmd=f"""bash -c 'echo "With resolver cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/with_cache/H{idx};echo "With resolver cache 2nd time";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/with_cache/2nd_H{idx}; exec bash'""")
 
-def run(a=False,b=False,c=False,d=False,without_cache=False):
+def run_plots_for_h1(net:Mininet,without_cache=False):
+    cleanUpScreens()
+    h1 = net.getNodeByName('h1')
+    if without_cache:
+        net.terms += makeTerm( h1, 'host',cmd=f"""bash -c 'echo "Without resolver cache";sudo python3 part_D.py host_pcaps/PCAP_1_H1.pcap results/custom_resolver/h1_nocache ; exec bash'""")
+    else:
+        net.terms+= makeTerm(h1,'host',cmd=f"""bash -c 'echo "With resolver cache";sudo python3 part_D.py host_pcaps/PCAP_1_H1.pcap results/custom_resolver/h1_cache_1st ;echo "With resolver cache 2nd time";sudo python3 part_D.py host_pcaps/PCAP_1_H1.pcap results/custom_resolver/h1_cahce_2nd; exec bash'""")
+
+     
+def run(a=False,b=False,c=False,d=False,without_cache=False,plot_for_h1=False):
     topo = PartA_Topology()
     net = Mininet(topo=topo, link=TCLink, switch=OVSSwitch, controller=OVSController)
     net.addNAT(connect=net.getNodeByName('s2')).configDefault() # https://github.com/mininet/mininet/blob/master/examples/nat.py
@@ -91,6 +100,8 @@ def run(a=False,b=False,c=False,d=False,without_cache=False):
             host.cmd('python3 -m pip install dpkt --break-system-packages')
         if host.name == 'dnsReslvr':
             host.cmd('python3 -m pip install filelock --break-system-packages')
+        if host.name == 'h1':
+            host.cmd('python3 -m pip install prettytable --break-system-packages')
         
     print("\nNetwork setup complete. Hosts:")
     for host in net.hosts:
@@ -111,13 +122,23 @@ def run(a=False,b=False,c=False,d=False,without_cache=False):
         change_dnsresovler_to_custom(net)
         cleanUpScreens()                                                                         # --use-cache
         if not without_cache:
-            net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --use-cache --log-file "DNS_resolver_cache.log"; exec bash'""")
-            time.sleep(1)
-            run_b(net,custom_res=True,without_cache=False)
+            if plot_for_h1:
+                net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --just-show-steps-bytes --use-cache; exec bash'""")
+                time.sleep(1)
+                run_plots_for_h1(net,without_cache=False)
+            else:
+                net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --use-cache --log-file "DNS_resolver_cache.log"; exec bash'""")
+                time.sleep(1)
+                run_b(net,custom_res=True,without_cache=False)
         else:
-            net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --log-file "DNS_resolver_no_cache.log"; exec bash'""")
-            time.sleep(1)
-            run_b(net,custom_res=True,without_cache=True)
+            if plot_for_h1:
+                net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --just-show-steps-bytes; exec bash'""")
+                time.sleep(1)
+                run_plots_for_h1(net,without_cache=True)
+            else:
+                net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --log-file "DNS_resolver_no_cache.log"; exec bash'""")
+                time.sleep(1)
+                run_b(net,custom_res=True,without_cache=True)
         
     CLI(net)
     net.stop()
@@ -140,6 +161,10 @@ if __name__ == '__main__':
                 run(d=True,without_cache=True)
             case 'd_cache':
                 run(d=True,without_cache=False)
+            case 'd_plots_cache':
+                run(d=True,plot_for_h1=True,without_cache=False)
+            case 'd_plots_no_cache':
+                run(d=True,plot_for_h1=True,without_cache=True)
             case '_':
                 run()
     else:

@@ -1,0 +1,93 @@
+H1:
+
+Without resolver cache
+Starting DNS resolution for host_pcaps/PCAP_1_H1.pcap...
+Failed: running-sigi.de                            
+
+==================================================
+           DNS Results First 10 Queries           
+==================================================
+Successfully Resolved: 5
+Failed Resolutions:    5
+S.No.  Domain           Lookup Latencies        Bytes sent from client
++-------+------------------------+--------------+----------+------------------------+
+| S.No. |         Domain         |   Latency    | Success? | Bytes sent from client |
++-------+------------------------+--------------+----------+------------------------+
+|   1   |   tuhafhaberler.com    |  453.074 ms  | failure  |          35 B          |
+|   2   |       rtsab.com        |  922.261 ms  | failure  |          27 B          |
+|   3   |     i-butterfly.ru     | 1420.596 ms  | success  |          32 B          |
+|   4   |    datepanchang.com    |  607.541 ms  | success  |          34 B          |
+|   5   |      localhost.re      | 1031.811 ms  | success  |          30 B          |
+|   6   |    daehepharma.com     |  876.732 ms  | failure  |          33 B          |
+|   7   |       ex-jw.org        | 4226.261 ms  | success  |          27 B          |
+|   8   |         us.tf          | 10193.623 ms | failure  |          23 B          |
+|   9   | informarexresistere.fr | 1647.838 ms  | success  |          40 B          |
+|   10  |    running-sigi.de     |  612.496 ms  | failure  |          33 B          |
++-------+------------------------+--------------+----------+------------------------+
+
+
+
+---
+
+
+
+
+
+Starting Minimal log DNS Resolver on 10.0.0.5:53...
+DNS Resolver is now listening...
+Received query for tuhafhaberler.com from 10.0.0.1
+Failed to resolve tuhafhaberler.com
+Received query for rtsab.com from 10.0.0.1
+Failed to resolve rtsab.com
+Received query for i-butterfly.ru from 10.0.0.1
+-----------
+Resolved i-butterfly.ru to 104.21.88.172 and
+Details:
+Steps: 6
+Bytes Sent: 219
+sent response to 10.0.0.1
+---------
+
+Received query for datepanchang.com from 10.0.0.1
+-----------
+Resolved datepanchang.com to 13.75.93.156 and
+Details:
+Steps: 3
+Bytes Sent: 102
+sent response to 10.0.0.1
+---------
+
+Received query for localhost.re from 10.0.0.1
+-----------
+Resolved localhost.re to 172.67.163.57 and
+Details:
+Steps: 6
+Bytes Sent: 216
+sent response to 10.0.0.1
+---------
+
+Received query for daehepharma.com from 10.0.0.1
+Failed to resolve daehepharma.com
+Received query for ex-jw.org from 10.0.0.1
+-----------
+Resolved ex-jw.org to 185.230.63.107 and
+Details:
+Steps: 7
+Bytes Sent: 213
+sent response to 10.0.0.1
+---------
+
+Received query for us.tf from 10.0.0.1
+Failed to resolve us.tf
+Received query for informarexresistere.fr from 10.0.0.1
+-----------
+Resolved informarexresistere.fr to 178.32.143.165 and
+Details:
+Steps: 6
+Bytes Sent: 216
+sent response to 10.0.0.1
+---------
+
+Received query for running-sigi.de from 10.0.0.1
+Failed to resolve running-sigi.de
+

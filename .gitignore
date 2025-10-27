@@ -2,3 +2,4 @@
 tmp
 bin/
 dns_resolver.log
+*.lock

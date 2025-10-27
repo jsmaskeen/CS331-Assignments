@@ -459,6 +459,51 @@ def start_server():
 			sock.close()
 			print("Socket closed.")
    
+
+ 
+def handle_client_minimal(sock, data, client_address):
+    if not is_dns_query(data):
+        print(f"Received non-DNS query from {client_address[0]}, ignoring.")
+        return
+	
+    dns_pkt = DNSPacket(data)	
+    domain_name = dns_pkt.get_domain()
+    tx_id = dns_pkt.get_id()
+    recursion_desired = dns_pkt.get_recursion_desired()
+    resolver_log_minimal = ResolutionLog()
+    
+    print(f"Received query for {domain_name} from {client_address[0]}")
+
+    ip, response_data = resolve_dns(tx_id, domain_name, rec_desired=recursion_desired, verbose=False, show_logs=False,resolution_log=resolver_log_minimal)
+    if response_data is not None:
+        sock.sendto(response_data, client_address)
+        print(f"-----------\nResolved {domain_name} to {ip} and\nDetails:\nSteps: {resolver_log_minimal.steps}\nBytes Sent: {resolver_log_minimal.sent_bytes}\nsent response to {client_address[0]}\n---------\n")
+    else:
+        dns_pkt.set_response_bit()
+        sock.sendto(dns_pkt.data, client_address)  # Send back original query as failure indication
+        print(f"Failed to resolve {domain_name}")
+    
+
+def start_server_mininal():
+	print(f"Starting Minimal log DNS Resolver on {LOCAL_IP}:{LOCAL_PORT}...")
+
+	try:
+		sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+		sock.bind((LOCAL_IP, LOCAL_PORT))
+
+		print("DNS Resolver is now listening...")
+
+		while True:
+			data, client_address = sock.recvfrom(BUFFER_SIZE)
+			threading.Thread(target=handle_client_minimal, args=(sock, data, client_address)).start()
+
+	except Exception as e:
+		print(f"\nAn error occurred: {e}")
+	finally:
+		if 'sock' in locals():
+			sock.close()
+			print("Socket closed.")
+   
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="DNS Resolver")
     parser.add_argument("--use-cache", action="store_true", help="Enable DNS caching")
@@ -471,10 +516,10 @@ if __name__ == "__main__":
         DNS_SERVER_CACHE.set_size_limit(args.cache_size)
     if args.log_file:
         LOG_FILE = args.log_file
-    if not parser.just_show_steps_bytes:
+    if not args.just_show_steps_bytes:
         start_server()
     # DNS_SERVER_CACHE.disable()
     # test_pcaps()
     # DNS_SERVER_CACHE.enable()
     # test_pcaps()
-    start_server()
+    start_server_mininal()

@@ -1,0 +1,62 @@
+[
+    {
+        "domain": "tuhafhaberler.com",
+        "time_taken": 354.92658615112305,
+        "status": "failure",
+        "sent_bytes": 35
+    },
+    {
+        "domain": "rtsab.com",
+        "time_taken": 299.9238967895508,
+        "status": "failure",
+        "sent_bytes": 27
+    },
+    {
+        "domain": "i-butterfly.ru",
+        "time_taken": 39.229631423950195,
+        "status": "success",
+        "sent_bytes": 32
+    },
+    {
+        "domain": "datepanchang.com",
+        "time_taken": 38.58757019042969,
+        "status": "success",
+        "sent_bytes": 34
+    },
+    {
+        "domain": "localhost.re",
+        "time_taken": 40.60173034667969,
+        "status": "success",
+        "sent_bytes": 30
+    },
+    {
+        "domain": "daehepharma.com",
+        "time_taken": 337.18061447143555,
+        "status": "failure",
+        "sent_bytes": 33
+    },
+    {
+        "domain": "ex-jw.org",
+        "time_taken": 38.16819190979004,
+        "status": "success",
+        "sent_bytes": 27
+    },
+    {
+        "domain": "us.tf",
+        "time_taken": 9703.206300735474,
+        "status": "failure",
+        "sent_bytes": 23
+    },
+    {
+        "domain": "informarexresistere.fr",
+        "time_taken": 36.61632537841797,
+        "status": "success",
+        "sent_bytes": 40
+    },
+    {
+        "domain": "running-sigi.de",
+        "time_taken": 341.320276260376,
+        "status": "failure",
+        "sent_bytes": 33
+    }
+]

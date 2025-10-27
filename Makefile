@@ -15,5 +15,11 @@ d_no_cache:
 d_cache:
 	sudo python3 $(TOPO) d_cache
 	
+d_plots_cache:
+	sudo python3 $(TOPO) d_plots_cache
+
+d_plots_no_cache:
+	sudo python3 $(TOPO) d_plots_no_cache
+
 run:
 	sudo python3 $(TOPO)
