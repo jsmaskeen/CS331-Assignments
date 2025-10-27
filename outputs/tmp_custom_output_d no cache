@@ -9,20 +9,16 @@ Success: shivalikprints.com
 ==================================================
 Successfully Resolved:                    70
 Failed Resolutions:                       30
-Average Lookup Latency (only successes):  983.598 ms
-Successful Query Rate:                    1.017 queries/s
-Overall Query Rate:                       0.945 queries/s
-Successful Resolution Throughput:         1.056 Kbps
-Overall Resolution Throughput:            886.233 bps
+Average Lookup Latency (only successes):  1055.249 ms
+Successful Query Rate:                    0.948 queries/s
+Overall Query Rate:                       0.921 queries/s
+Successful Resolution Throughput:         984.466 bps
+Overall Resolution Throughput:            863.469 bps
 ==================================================
 
 
 
-
-
-
 H2
-
 
 Without resolver cache
 Starting DNS resolution for host_pcaps/PCAP_2_H2.pcap...
@@ -33,12 +29,13 @@ Success: gba4iosapp.com
 ==================================================
 Successfully Resolved:                    66
 Failed Resolutions:                       34
-Average Lookup Latency (only successes):  957.044 ms
-Successful Query Rate:                    1.045 queries/s
-Overall Query Rate:                       0.955 queries/s
-Successful Resolution Throughput:         846.419 bps
-Overall Resolution Throughput:            733.608 bps
+Average Lookup Latency (only successes):  1080.652 ms
+Successful Query Rate:                    0.925 queries/s
+Overall Query Rate:                       0.877 queries/s
+Successful Resolution Throughput:         749.604 bps
+Overall Resolution Throughput:            673.387 bps
 ==================================================
+
 
 
 H3
@@ -52,11 +49,11 @@ Success: monitis.com
 ==================================================
 Successfully Resolved:                    71
 Failed Resolutions:                       29
-Average Lookup Latency (only successes):  883.625 ms
-Successful Query Rate:                    1.132 queries/s
-Overall Query Rate:                       1.159 queries/s
-Successful Resolution Throughput:         1.007 Kbps
-Overall Resolution Throughput:            981.289 bps
+Average Lookup Latency (only successes):  1067.974 ms
+Successful Query Rate:                    0.936 queries/s
+Overall Query Rate:                       0.997 queries/s
+Successful Resolution Throughput:         833.063 bps
+Overall Resolution Throughput:            843.761 bps
 ==================================================
 
 
@@ -71,9 +68,9 @@ Success: florenseusa.com
 ==================================================
 Successfully Resolved:                    72
 Failed Resolutions:                       28
-Average Lookup Latency (only successes):  1099.156 ms
-Successful Query Rate:                    0.910 queries/s
-Overall Query Rate:                       0.938 queries/s
-Successful Resolution Throughput:         797.582 bps
-Overall Resolution Throughput:            778.874 bps
+Average Lookup Latency (only successes):  1211.277 ms
+Successful Query Rate:                    0.826 queries/s
+Overall Query Rate:                       0.862 queries/s
+Successful Resolution Throughput:         723.754 bps
+Overall Resolution Throughput:            715.603 bps
 ==================================================
