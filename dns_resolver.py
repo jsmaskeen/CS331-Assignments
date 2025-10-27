@@ -462,12 +462,15 @@ if __name__ == "__main__":
     parser.add_argument("--use-cache", action="store_true", help="Enable DNS caching")
     parser.add_argument("--cache-size", type=int, default=None, help="Set DNS cache size limit")
     parser.add_argument("--log-file", type=str, default="dns_resolver.log", help="Log file path")
+    parser.add_argument("--just-show-steps-bytes", action="store_true", help="selective log")
     args = parser.parse_args()
     if args.use_cache:
         DNS_SERVER_CACHE.enable()
         DNS_SERVER_CACHE.set_size_limit(args.cache_size)
     if args.log_file:
         LOG_FILE = args.log_file
-
-    test_pcaps()
-    # start_server()
+    if not parser.just_show_steps_bytes:
+         # test_pcaps()
+        start_server()
+    
+    
