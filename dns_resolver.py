@@ -361,17 +361,18 @@ def process_domain(id, domain_name):
 
 # conda activate cs202 && python dns_resolver.py
 def test_pcaps():
-	domain = "www.facebook.com"
-	response = resolve_dns(0, domain, show_logs=True)
-	print(DNS_SERVER_CACHE.cache)
-	response = resolve_dns(0, "localhost.re", show_logs=True)
-	print(DNS_SERVER_CACHE.cache)
-	# response = resolve_dns(0, "www.google.com", show_logs=True)
-	# print(f"DNS response for {domain}: {response}")
-	exit(0)
+	# domain = "www.facebook.com"
+	# response = resolve_dns(0, domain, show_logs=True)
+	# print(DNS_SERVER_CACHE.cache)
+	# response = resolve_dns(0, "localhost.re", show_logs=True)
+	# print(DNS_SERVER_CACHE.cache)
+	# # response = resolve_dns(0, "www.google.com", show_logs=True)
+	# # print(f"DNS response for {domain}: {response}")
+	# exit(0)
 	filenames = ["./host_pcaps/PCAP_1_H1.pcap", "./host_pcaps/PCAP_2_H2.pcap", "./host_pcaps/PCAP_3_H3.pcap", "./host_pcaps/PCAP_4_H4.pcap"]
 	success = fail = 0
 	latency = 0
+	steps = 0
 	failed = []
 	# resolve_dns("mwzip.com", verbose=True)
 	for filename in filenames:
@@ -399,7 +400,7 @@ def test_pcaps():
 
 			with ThreadPoolExecutor(max_workers=10) as executor:
 				future_to_domain = {executor.submit(process_domain, tx_id, domain_name): domain_name for tx_id, domain_name in domains_to_resolve}
-				
+
 				for future in as_completed(future_to_domain):
 					domain_name, response, log = future.result()
 					if response is not None:
@@ -408,8 +409,9 @@ def test_pcaps():
 					else:
 						fail += 1
 						failed.append(domain_name)
+					steps += log.steps
 
-	print(f"Total Success: {success}, Total Fail: {fail}, Average Latency: {latency / (success) if success > 0 else 0}ms")
+	print(f"Total Success: {success}, Total Fail: {fail}, Average Latency: {latency / (success) if success > 0 else 0}ms, Total Steps: {steps}")
 	if fail > 0:
 		print("Failed Domains:")
 		for domain in failed:
@@ -470,7 +472,9 @@ if __name__ == "__main__":
     if args.log_file:
         LOG_FILE = args.log_file
     if not parser.just_show_steps_bytes:
-         # test_pcaps()
         start_server()
-    
-    
+    # DNS_SERVER_CACHE.disable()
+    # test_pcaps()
+    # DNS_SERVER_CACHE.enable()
+    # test_pcaps()
+    start_server()
