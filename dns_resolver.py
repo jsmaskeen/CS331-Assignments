@@ -350,12 +350,12 @@ def resolve_dns(tx_id, domain_name, ip=None, verbose=False, show_logs=False, dep
 
 	return None, None
 
-def process_domain(id, domain_name):
+def process_domain(id, domain_name,rec_desired=True):
 	"""Process a single domain resolution"""
 	print(f"Resolving: {domain_name}")
 	item = ResolutionLog()
 	item.start_resolution()
-	response, _ = resolve_dns(id, domain_name, resolution_log=item)
+	response, _ = resolve_dns(id, domain_name, resolution_log=item,rec_desired=rec_desired)
 	print(f"Response for {domain_name}: {response}")
 	return domain_name, response, item
 
@@ -374,6 +374,7 @@ def test_pcaps():
 	latency = 0
 	steps = 0
 	failed = []
+	rec_desired = True
 	# resolve_dns("mwzip.com", verbose=True)
 	for filename in filenames:
 		print("Processing file:", filename)
@@ -399,7 +400,7 @@ def test_pcaps():
 				domains_to_resolve.append((tx_id, domain_name))
 
 			with ThreadPoolExecutor(max_workers=10) as executor:
-				future_to_domain = {executor.submit(process_domain, tx_id, domain_name): domain_name for tx_id, domain_name in domains_to_resolve}
+				future_to_domain = {executor.submit(process_domain, tx_id, domain_name,rec_desired): domain_name for tx_id, domain_name in domains_to_resolve}
 
 				for future in as_completed(future_to_domain):
 					domain_name, response, log = future.result()
