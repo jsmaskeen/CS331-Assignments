@@ -76,6 +76,13 @@ def run_b(net:Mininet,custom_res=False,without_cache=False):
             else:
                 net.terms+= makeTerm(host,'host',cmd=f"""bash -c 'echo "With resolver cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/with_cache/H{idx};echo "With resolver cache 2nd time";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/with_cache/2nd_H{idx}; exec bash'""")
 
+
+def run_e(net:Mininet):
+    cleanUpScreens()
+    for host in [i for i in net.hosts if (('dnsReslvr' not in i.name) and ('nat' not in i.name) )]:
+        idx = host.name[1]
+        net.terms+= makeTerm(host,'host',cmd=f"""bash -c 'echo "With iterative resolver cache";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/iterative/with_cache/H{idx};echo "With iterative resolver cache 2nd time";sudo python3 part_B.py host_pcaps/PCAP_{idx}_H{idx}.pcap results/custom_resolver/iterative/with_cache/2nd_H{idx}; exec bash'""")
+
 def run_plots_for_h1(net:Mininet,without_cache=False):
     cleanUpScreens()
     h1 = net.getNodeByName('h1')
@@ -85,7 +92,7 @@ def run_plots_for_h1(net:Mininet,without_cache=False):
         net.terms+= makeTerm(h1,'host',cmd=f"""bash -c 'echo "With resolver cache";sudo python3 part_D.py host_pcaps/PCAP_1_H1.pcap results/custom_resolver/h1_cache_1st ;echo "With resolver cache 2nd time";sudo python3 part_D.py host_pcaps/PCAP_1_H1.pcap results/custom_resolver/h1_cahce_2nd; exec bash'""")
 
      
-def run(a=False,b=False,c=False,d=False,without_cache=False,plot_for_h1=False):
+def run(a=False,b=False,c=False,d=False,without_cache=False,plot_for_h1=False,e=False):
     topo = PartA_Topology()
     net = Mininet(topo=topo, link=TCLink, switch=OVSSwitch, controller=OVSController)
     net.addNAT(connect=net.getNodeByName('s2')).configDefault() # https://github.com/mininet/mininet/blob/master/examples/nat.py
@@ -139,6 +146,12 @@ def run(a=False,b=False,c=False,d=False,without_cache=False,plot_for_h1=False):
                 net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --log-file "DNS_resolver_no_cache.log"; exec bash'""")
                 time.sleep(1)
                 run_b(net,custom_res=True,without_cache=True)
+    if e:
+        change_dnsresovler_to_custom(net)
+        cleanUpScreens()
+        net.terms+= makeTerm(net.get('dnsReslvr'),'host',cmd="""bash -c 'sudo python3 dns_resolver.py --use-cache --not-recdir; exec bash'""")
+        time.sleep(1)
+        run_e(net)
         
     CLI(net)
     net.stop()
@@ -165,6 +178,8 @@ if __name__ == '__main__':
                 run(d=True,plot_for_h1=True,without_cache=False)
             case 'd_plots_no_cache':
                 run(d=True,plot_for_h1=True,without_cache=True)
+            case 'e':
+                run(e=True)
             case '_':
                 run()
     else:

@@ -1,0 +1,8 @@
+[Without Cache] 
+Total Success: 279, Total Fail: 121, Average Latency: 0.8971574659498214ms, Total Steps: 2131
+[With Cache 1st time] 
+Total Success: 279, Total Fail: 121, Average Latency: 0.5350164731182799ms, Total Steps: 1112
+[With Cache 2nd time] 
+Total Success: 279, Total Fail: 121, Average Latency: 0.015426598566308255ms, Total Steps: 225
+
+# Note: The latency is not the mininet latency it is the latency at the DNS Resolver

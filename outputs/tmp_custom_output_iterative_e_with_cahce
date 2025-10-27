@@ -1,0 +1,135 @@
+H1
+
+With iterative resolver cache
+Starting DNS resolution for host_pcaps/PCAP_1_H1.pcap...
+Success: shivalikprints.com                             
+
+==================================================
+             DNS Performance Results              
+==================================================
+Successfully Resolved:                    70
+Failed Resolutions:                       30
+Average Lookup Latency (only successes):  663.644 ms
+Successful Query Rate:                    1.507 queries/s
+Overall Query Rate:                       1.397 queries/s
+Successful Resolution Throughput:         1.601 Kbps
+Overall Resolution Throughput:            1.334 Kbps
+==================================================
+With iterative resolver cache 2nd time
+Starting DNS resolution for host_pcaps/PCAP_1_H1.pcap...
+Success: shivalikprints.com                             
+
+==================================================
+             DNS Performance Results              
+==================================================
+Successfully Resolved:                    70
+Failed Resolutions:                       30
+Average Lookup Latency (only successes):  51.086 ms
+Successful Query Rate:                    19.575 queries/s
+Overall Query Rate:                       3.476 queries/s
+Successful Resolution Throughput:         12.698 Kbps
+Overall Resolution Throughput:            2.311 Kbps
+==================================================
+
+H2
+
+With iterative resolver cache
+Starting DNS resolution for host_pcaps/PCAP_2_H2.pcap...
+Success: gba4iosapp.com                              
+
+==================================================
+             DNS Performance Results              
+==================================================
+Successfully Resolved:                    66
+Failed Resolutions:                       34
+Average Lookup Latency (only successes):  681.799 ms
+Successful Query Rate:                    1.467 queries/s
+Overall Query Rate:                       1.293 queries/s
+Successful Resolution Throughput:         1.213 Kbps
+Overall Resolution Throughput:            1.008 Kbps
+==================================================
+With iterative resolver cache 2nd time
+Starting DNS resolution for host_pcaps/PCAP_2_H2.pcap...
+Success: gba4iosapp.com                              
+
+==================================================
+             DNS Performance Results              
+==================================================
+Successfully Resolved:                    66
+Failed Resolutions:                       34
+Average Lookup Latency (only successes):  36.713 ms
+Successful Query Rate:                    27.238 queries/s
+Overall Query Rate:                       3.026 queries/s
+Successful Resolution Throughput:         16.831 Kbps
+Overall Resolution Throughput:            1.940 Kbps
+==================================================
+
+
+H3
+
+With iterative resolver cache
+Starting DNS resolution for host_pcaps/PCAP_3_H3.pcap...
+Success: monitis.com                                     
+
+==================================================
+             DNS Performance Results              
+==================================================
+Successfully Resolved:                    71
+Failed Resolutions:                       29
+Average Lookup Latency (only successes):  629.386 ms
+Successful Query Rate:                    1.589 queries/s
+Overall Query Rate:                       1.624 queries/s
+Successful Resolution Throughput:         1.496 Kbps
+Overall Resolution Throughput:            1.434 Kbps
+==================================================
+With iterative resolver cache 2nd time
+Starting DNS resolution for host_pcaps/PCAP_3_H3.pcap...
+Success: monitis.com                                     
+
+==================================================
+             DNS Performance Results              
+==================================================
+Successfully Resolved:                    71
+Failed Resolutions:                       29
+Average Lookup Latency (only successes):  49.183 ms
+Successful Query Rate:                    20.332 queries/s
+Overall Query Rate:                       5.539 queries/s
+Successful Resolution Throughput:         12.816 Kbps
+Overall Resolution Throughput:            3.669 Kbps
+==================================================
+
+
+H4
+
+
+
+With iterative resolver cache
+Starting DNS resolution for host_pcaps/PCAP_4_H4.pcap...
+Success: florenseusa.com                              
+
+==================================================
+             DNS Performance Results              
+==================================================
+Successfully Resolved:                    72
+Failed Resolutions:                       28
+Average Lookup Latency (only successes):  594.038 ms
+Successful Query Rate:                    1.683 queries/s
+Overall Query Rate:                       1.716 queries/s
+Successful Resolution Throughput:         1.565 Kbps
+Overall Resolution Throughput:            1.491 Kbps
+==================================================
+With iterative resolver cache 2nd time
+Starting DNS resolution for host_pcaps/PCAP_4_H4.pcap...
+Success: florenseusa.com                              
+
+==================================================
+             DNS Performance Results              
+==================================================
+Successfully Resolved:                    72
+Failed Resolutions:                       28
+Average Lookup Latency (only successes):  74.676 ms
+Successful Query Rate:                    13.391 queries/s
+Overall Query Rate:                       4.793 queries/s
+Successful Resolution Throughput:         8.698 Kbps
+Overall Resolution Throughput:            3.196 Kbps
+==================================================

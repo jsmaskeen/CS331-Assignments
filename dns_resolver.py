@@ -418,7 +418,7 @@ def test_pcaps():
 		for domain in failed:
 			print("-", domain)   
    
-def handle_client(sock, data, client_address):
+def handle_client(sock, data, client_address,not_rec_dir = False):
     if not is_dns_query(data):
         print(f"Received non-DNS query from {client_address[0]}, ignoring.")
         return
@@ -426,7 +426,10 @@ def handle_client(sock, data, client_address):
     dns_pkt = DNSPacket(data)	
     domain_name = dns_pkt.get_domain()
     tx_id = dns_pkt.get_id()
-    recursion_desired = dns_pkt.get_recursion_desired()
+    if not not_rec_dir:
+        recursion_desired = dns_pkt.get_recursion_desired()
+    else:
+        recursion_desired = False
 
     print(f"Received query for {domain_name} from {client_address[0]}")
 
@@ -440,7 +443,7 @@ def handle_client(sock, data, client_address):
         print(f"Failed to resolve {domain_name}")
     
 
-def start_server():
+def start_server(not_rec_dir=False):
 	print(f"Starting DNS Resolver on {LOCAL_IP}:{LOCAL_PORT}...")
 
 	try:
@@ -451,7 +454,7 @@ def start_server():
 
 		while True:
 			data, client_address = sock.recvfrom(BUFFER_SIZE)
-			threading.Thread(target=handle_client, args=(sock, data, client_address)).start()
+			threading.Thread(target=handle_client, args=(sock, data, client_address,not_rec_dir)).start()
 
 	except Exception as e:
 		print(f"\nAn error occurred: {e}")
@@ -511,6 +514,7 @@ if __name__ == "__main__":
     parser.add_argument("--cache-size", type=int, default=None, help="Set DNS cache size limit")
     parser.add_argument("--log-file", type=str, default="dns_resolver.log", help="Log file path")
     parser.add_argument("--just-show-steps-bytes", action="store_true", help="selective log")
+    parser.add_argument("--not-recdir", action="store_true", help="set if you dont require recursion")
     args = parser.parse_args()
     if args.use_cache:
         DNS_SERVER_CACHE.enable()
@@ -518,7 +522,7 @@ if __name__ == "__main__":
     if args.log_file:
         LOG_FILE = args.log_file
     if not args.just_show_steps_bytes:
-        start_server()
+        start_server(args.not_recdir)
     # DNS_SERVER_CACHE.disable()
     # test_pcaps()
     # DNS_SERVER_CACHE.enable()
