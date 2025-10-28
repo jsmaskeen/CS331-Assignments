@@ -12,6 +12,8 @@ We have implemented both recursive and iterative resolver.
 
 So our part E shows the outputs in case of iterative resolver.
 
+## Report: [`Report_23110_146_157.pdf`](./Report_23110_146_157.pdf) 
+
 ## Task: DNS Query Resolution [100 pts.]
 
 ### A [20 pts.]:
